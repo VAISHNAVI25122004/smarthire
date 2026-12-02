@@ -1,14 +1,20 @@
 <?php
 
 use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
-use App\Http\Controllers\Recruiter\CompanyController as RecruiterCompanyController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\JobListingController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Recruiter\CompanyController as RecruiterCompanyController;
+use App\Http\Controllers\Recruiter\JobPostingController as RecruiterJobPostingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+// Public job listing (no login)
+Route::get('/jobs', [JobListingController::class, 'index'])->name('jobs.index');
+Route::get('/jobs/{jobPosting}', [JobListingController::class, 'show'])->name('jobs.show');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -29,15 +35,17 @@ Route::middleware(['auth', 'role:recruiter'])
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'recruiter'])->name('dashboard');
         Route::get('/pending', [DashboardController::class, 'pending'])->name('pending');
+
         Route::get('/company', [RecruiterCompanyController::class, 'edit'])->name('company.edit');
         Route::patch('/company', [RecruiterCompanyController::class, 'update'])->name('company.update');
-    });
 
-Route::middleware(['auth', 'role:candidate'])
-    ->prefix('candidate')
-    ->name('candidate.')
-    ->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'candidate'])->name('dashboard');
+        Route::get('/job-postings', [RecruiterJobPostingController::class, 'index'])->name('job-postings.index');
+        Route::get('/job-postings/create', [RecruiterJobPostingController::class, 'create'])->name('job-postings.create');
+        Route::post('/job-postings', [RecruiterJobPostingController::class, 'store'])->name('job-postings.store');
+        Route::get('/job-postings/{jobPosting}/edit', [RecruiterJobPostingController::class, 'edit'])->name('job-postings.edit');
+        Route::patch('/job-postings/{jobPosting}', [RecruiterJobPostingController::class, 'update'])->name('job-postings.update');
+        Route::patch('/job-postings/{jobPosting}/publish', [RecruiterJobPostingController::class, 'publish'])->name('job-postings.publish');
+        Route::patch('/job-postings/{jobPosting}/close', [RecruiterJobPostingController::class, 'close'])->name('job-postings.close');
     });
 
 Route::middleware('auth')->group(function () {
