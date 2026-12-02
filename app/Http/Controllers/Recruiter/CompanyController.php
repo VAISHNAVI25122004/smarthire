@@ -7,7 +7,6 @@ use App\Http\Requests\Company\UpdateCompanyRequest;
 use App\Models\Company;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class CompanyController extends Controller
@@ -15,7 +14,6 @@ class CompanyController extends Controller
     public function edit(Request $request): View
     {
         $company = $this->ownCompany($request);
-        Gate::authorize('update', $company);
 
         return view('recruiter.company.edit', ['company' => $company]);
     }
@@ -23,7 +21,6 @@ class CompanyController extends Controller
     public function update(UpdateCompanyRequest $request): RedirectResponse
     {
         $company = $this->ownCompany($request);
-        Gate::authorize('update', $company);
 
         $data = $request->validated();
 
@@ -38,9 +35,16 @@ class CompanyController extends Controller
             ->with('success', 'Company details saved.');
     }
 
+    /**
+     * Returns the logged-in recruiter's own company, or aborts with 403.
+     */
     private function ownCompany(Request $request): Company
     {
-        $company = $request->user()->company;
+        $user = $request->user();
+
+        abort_unless($user->isRecruiter(), 403);
+
+        $company = $user->company;
 
         abort_if($company === null, 403, 'No company is linked to this account.');
 
