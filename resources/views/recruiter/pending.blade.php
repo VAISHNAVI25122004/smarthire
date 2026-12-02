@@ -17,6 +17,8 @@
                         You can post jobs once it is approved.
                     </p>
                 @endif
+                    <p class="mt-4"><a class="underline" href="{{ route('recruiter.company.edit') }}">Edit company details</a></p>
+                    
             </div>
         </div>
     </div>

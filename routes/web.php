@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
+use App\Http\Controllers\Recruiter\CompanyController as RecruiterCompanyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -17,6 +19,8 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
+        Route::get('/companies', [AdminCompanyController::class, 'index'])->name('companies.index');
+        Route::patch('/companies/{company}', [AdminCompanyController::class, 'updateStatus'])->name('companies.update-status');
     });
 
 Route::middleware(['auth', 'role:recruiter'])
@@ -25,6 +29,8 @@ Route::middleware(['auth', 'role:recruiter'])
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'recruiter'])->name('dashboard');
         Route::get('/pending', [DashboardController::class, 'pending'])->name('pending');
+        Route::get('/company', [RecruiterCompanyController::class, 'edit'])->name('company.edit');
+        Route::patch('/company', [RecruiterCompanyController::class, 'update'])->name('company.update');
     });
 
 Route::middleware(['auth', 'role:candidate'])
