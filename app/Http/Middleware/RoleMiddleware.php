@@ -9,14 +9,19 @@ use Symfony\Component\HttpFoundation\Response;
 class RoleMiddleware
 {
     /**
-     * Allow the request only if the logged-in user has one of the given roles.
      * Usage in routes: ->middleware('role:admin') or ->middleware('role:recruiter,admin')
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user();
 
-        if (! $user || ! $user->is_active || ! in_array($user->role, $roles, true)) {
+        // Guests go to the login page, not a 403.
+        if (! $user) {
+            return redirect()->guest(route('login'));
+        }
+
+        // Logged-in users who are deactivated or have the wrong role get 403.
+        if (! $user->is_active || ! in_array($user->role, $roles, true)) {
             abort(403);
         }
 
