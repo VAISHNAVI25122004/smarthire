@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Application;
 use App\Models\ApplicationStatusHistory;
 use App\Models\User;
+use App\Notifications\ApplicationStatusChanged;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -55,5 +56,10 @@ class ApplicationStatusService
         });
 
         $application->refresh();
+
+        // Tell the candidate only when a recruiter moves the application forward.
+        if ($actor->isRecruiter()) {
+            $application->candidateProfile->user->notify(new ApplicationStatusChanged($application, $to));
+        }
     }
 }

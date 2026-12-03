@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Models\CandidateProfile;
 use App\Models\JobPosting;
+use App\Notifications\NewApplicationReceived;
 use App\Services\ApplicationStatusService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
@@ -51,8 +52,8 @@ class ApplicationController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($profile, $jobPosting, $resume) {
-                $profile->applications()->create([
+            $application = DB::transaction(function () use ($profile, $jobPosting, $resume) {
+                return $profile->applications()->create([
                     'job_posting_id' => $jobPosting->id,
                     'resume_id' => $resume->id,
                     'status' => 'applied',
@@ -63,6 +64,9 @@ class ApplicationController extends Controller
             // The unique (job, candidate) index caught a second apply.
             return back()->with('error', 'You have already applied to this job.');
         }
+
+        // Tell the recruiter who posted the job. Queued, so the candidate doesn't wait.
+        $jobPosting->creator?->notify(new NewApplicationReceived($application));
 
         return redirect()->route('candidate.applications.index')
             ->with('success', 'Application submitted.');
