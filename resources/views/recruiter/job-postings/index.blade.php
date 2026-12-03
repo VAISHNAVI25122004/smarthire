@@ -36,6 +36,7 @@
                                 <td class="p-3">{{ str_replace('_', ' ', $job->employment_type) }}</td>
                                 <td class="p-3 capitalize">{{ $job->status }}</td>
                                 <td class="p-3 flex gap-3">
+                                    <a class="underline" href="{{ route('recruiter.job-postings.applications', $job) }}">Applicants</a>
                                     @if ($job->status !== 'closed')
                                         <a class="underline" href="{{ route('recruiter.job-postings.edit', $job) }}">Edit</a>
                                     @endif

@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
+use App\Http\Controllers\Candidate\ApplicationController as CandidateApplicationController;
 use App\Http\Controllers\Candidate\CandidateProfileController;
 use App\Http\Controllers\Candidate\ResumeController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JobListingController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Recruiter\ApplicationController as RecruiterApplicationController;
 use App\Http\Controllers\Recruiter\CompanyController as RecruiterCompanyController;
 use App\Http\Controllers\Recruiter\JobPostingController as RecruiterJobPostingController;
 use App\Http\Controllers\ResumeDownloadController;
@@ -49,6 +51,9 @@ Route::middleware(['auth', 'role:recruiter'])
         Route::patch('/job-postings/{jobPosting}', [RecruiterJobPostingController::class, 'update'])->name('job-postings.update');
         Route::patch('/job-postings/{jobPosting}/publish', [RecruiterJobPostingController::class, 'publish'])->name('job-postings.publish');
         Route::patch('/job-postings/{jobPosting}/close', [RecruiterJobPostingController::class, 'close'])->name('job-postings.close');
+
+        Route::get('/job-postings/{jobPosting}/applications', [RecruiterApplicationController::class, 'index'])->name('job-postings.applications');
+        Route::patch('/applications/{application}/status', [RecruiterApplicationController::class, 'updateStatus'])->name('applications.update-status');
     });
 
 Route::middleware(['auth', 'role:candidate'])
@@ -62,9 +67,13 @@ Route::middleware(['auth', 'role:candidate'])
 
         Route::get('/resumes', [ResumeController::class, 'index'])->name('resumes.index');
         Route::post('/resumes', [ResumeController::class, 'store'])->name('resumes.store');
+
+        Route::get('/applications', [CandidateApplicationController::class, 'index'])->name('applications.index');
+        Route::post('/jobs/{jobPosting}/apply', [CandidateApplicationController::class, 'apply'])->name('jobs.apply');
+        Route::patch('/applications/{application}/withdraw', [CandidateApplicationController::class, 'withdraw'])->name('applications.withdraw');
     });
 
-// Shared by admin, recruiter (with a link to the candidate), and the candidate.
+// Shared by admin, recruiter (with an application to the candidate), and the candidate.
 // The controller checks access on every request.
 Route::middleware('auth')->group(function () {
     Route::get('/resumes/{resume}/download', [ResumeDownloadController::class, 'show'])->name('resumes.download');

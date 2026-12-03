@@ -1,0 +1,41 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">My Applications</h2>
+    </x-slot>
+
+    <div class="py-12">
+        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-4">
+            @if (session('success'))
+                <div class="p-3 bg-green-100 text-green-800 rounded">{{ session('success') }}</div>
+            @endif
+            @if (session('error'))
+                <div class="p-3 bg-red-100 text-red-800 rounded">{{ session('error') }}</div>
+            @endif
+            @if ($errors->any())
+                <div class="p-3 bg-red-100 text-red-800 rounded">{{ $errors->first() }}</div>
+            @endif
+
+            @forelse ($applications as $application)
+                <div class="bg-white p-4 shadow sm:rounded-lg flex justify-between items-center">
+                    <div>
+                        <p class="font-semibold">{{ $application->jobPosting->title }}</p>
+                        <p class="text-sm text-gray-600">
+                            {{ $application->jobPosting->company->name }} · Applied {{ $application->applied_at->format('d M Y') }}
+                        </p>
+                        <p class="text-sm capitalize">Status: {{ $application->status }}</p>
+                    </div>
+
+                    @if ($application->status === 'applied')
+                        <form method="POST" action="{{ route('candidate.applications.withdraw', $application) }}">
+                            @csrf
+                            @method('PATCH')
+                            <button class="underline text-sm">Withdraw</button>
+                        </form>
+                    @endif
+                </div>
+            @empty
+                <p class="text-gray-700">You have not applied to any jobs yet. <a class="underline" href="{{ route('jobs.index') }}">Browse jobs</a>.</p>
+            @endforelse
+        </div>
+    </div>
+</x-app-layout>
