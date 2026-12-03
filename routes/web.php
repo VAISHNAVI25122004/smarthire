@@ -10,6 +10,7 @@ use App\Http\Controllers\JobListingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Recruiter\ApplicationController as RecruiterApplicationController;
 use App\Http\Controllers\Recruiter\CompanyController as RecruiterCompanyController;
+use App\Http\Controllers\Recruiter\InterviewController as RecruiterInterviewController;
 use App\Http\Controllers\Recruiter\JobPostingController as RecruiterJobPostingController;
 use App\Http\Controllers\ResumeDownloadController;
 use Illuminate\Support\Facades\Route;
@@ -57,6 +58,8 @@ Route::middleware(['auth', 'role:recruiter'])
 
         Route::get('/job-postings/{jobPosting}/applications', [RecruiterApplicationController::class, 'index'])->name('job-postings.applications');
         Route::patch('/applications/{application}/status', [RecruiterApplicationController::class, 'updateStatus'])->name('applications.update-status');
+        Route::post('/applications/{application}/interviews', [RecruiterInterviewController::class, 'store'])->name('applications.interviews.store');
+        Route::post('/interviews/{interview}/scorecard', [RecruiterInterviewController::class, 'scorecard'])->name('interviews.scorecard');
     });
 
 Route::middleware(['auth', 'role:candidate'])

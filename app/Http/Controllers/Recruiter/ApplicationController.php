@@ -20,7 +20,7 @@ class ApplicationController extends Controller
         return view('recruiter.applications.index', [
             'jobPosting' => $jobPosting,
             'applications' => $jobPosting->applications()
-                ->with('candidateProfile.user', 'resume')
+                ->with('candidateProfile.user', 'resume', 'interviews.scorecards.user')
                 ->latest('applied_at')
                 ->get(),
         ]);

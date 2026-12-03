@@ -87,6 +87,73 @@
                                     @endif
                                 </td>
                             </tr>
+
+                            <tr class="bg-gray-50">
+                                <td colspan="7" class="p-4">
+                                    <div class="grid gap-6 md:grid-cols-2">
+                                        <div>
+                                            <h4 class="font-semibold mb-2">Interview rounds</h4>
+                                            @forelse ($application->interviews as $interview)
+                                                <div class="mb-4 border rounded p-3 bg-white">
+                                                    <div class="font-medium">
+                                                        {{ $interview->round_name }} · {{ $interview->scheduled_at->format('d M Y, H:i') }}
+                                                        · {{ ucfirst($interview->mode) }}
+                                                        @if ($interview->location) — {{ $interview->location }} @endif
+                                                        · <span class="capitalize">{{ $interview->status }}</span>
+                                                    </div>
+
+                                                    @forelse ($interview->scorecards as $card)
+                                                        <div class="text-xs text-gray-700 mt-1">
+                                                            {{ $card->user->name }}: {{ $card->rating }}/5, {{ str_replace('_', ' ', $card->recommendation) }}
+                                                            @if ($card->notes) — {{ $card->notes }} @endif
+                                                        </div>
+                                                    @empty
+                                                        <div class="text-xs text-gray-500 mt-1">No scorecards yet.</div>
+                                                    @endforelse
+
+                                                    <form method="POST" action="{{ route('recruiter.interviews.scorecard', $interview) }}" class="mt-3 grid gap-2 md:grid-cols-4">
+                                                        @csrf
+                                                        <select name="rating" class="border-gray-300 rounded-md text-sm" required>
+                                                            @for ($i = 1; $i <= 5; $i++)
+                                                                <option value="{{ $i }}">{{ $i }}/5</option>
+                                                            @endfor
+                                                        </select>
+                                                        <select name="recommendation" class="border-gray-300 rounded-md text-sm" required>
+                                                            <option value="strong_yes">Strong yes</option>
+                                                            <option value="yes">Yes</option>
+                                                            <option value="no">No</option>
+                                                            <option value="strong_no">Strong no</option>
+                                                        </select>
+                                                        <input name="notes" placeholder="Notes (optional)" class="border-gray-300 rounded-md text-sm md:col-span-2">
+                                                        <button class="px-3 py-1 bg-gray-800 text-white rounded-md text-sm justify-self-start md:col-span-4">Save scorecard</button>
+                                                    </form>
+                                                </div>
+                                            @empty
+                                                <p class="text-gray-500">No interview rounds yet.</p>
+                                            @endforelse
+                                        </div>
+
+                                        <div>
+                                            <h4 class="font-semibold mb-2">Schedule a round</h4>
+                                            @if (in_array($application->status, ['shortlisted', 'interview'], true))
+                                                <form method="POST" action="{{ route('recruiter.applications.interviews.store', $application) }}" class="grid gap-2">
+                                                    @csrf
+                                                    <input name="round_name" placeholder="Round name, e.g. Technical 1" required class="border-gray-300 rounded-md text-sm">
+                                                    <input type="datetime-local" name="scheduled_at" required class="border-gray-300 rounded-md text-sm">
+                                                    <select name="mode" class="border-gray-300 rounded-md text-sm">
+                                                        <option value="online">Online</option>
+                                                        <option value="onsite">Onsite</option>
+                                                    </select>
+                                                    <input name="location" placeholder="Link or room (optional)" class="border-gray-300 rounded-md text-sm">
+                                                    <button class="px-3 py-1 bg-gray-800 text-white rounded-md text-sm justify-self-start">Schedule</button>
+                                                </form>
+                                            @else
+                                                <p class="text-gray-500">Rounds can be scheduled once the candidate is shortlisted.</p>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
                         @empty
                             <tr><td class="p-3" colspan="7">No applications yet.</td></tr>
                         @endforelse

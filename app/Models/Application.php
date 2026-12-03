@@ -36,4 +36,8 @@ class Application extends Model
     {
         return $this->hasMany(ApplicationStatusHistory::class);
     }
+        public function interviews(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Interview::class)->orderBy('scheduled_at');
+    }
 }
