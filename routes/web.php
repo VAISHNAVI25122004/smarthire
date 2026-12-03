@@ -1,11 +1,14 @@
 <?php
 
 use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
+use App\Http\Controllers\Candidate\CandidateProfileController;
+use App\Http\Controllers\Candidate\ResumeController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JobListingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Recruiter\CompanyController as RecruiterCompanyController;
 use App\Http\Controllers\Recruiter\JobPostingController as RecruiterJobPostingController;
+use App\Http\Controllers\ResumeDownloadController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -47,6 +50,25 @@ Route::middleware(['auth', 'role:recruiter'])
         Route::patch('/job-postings/{jobPosting}/publish', [RecruiterJobPostingController::class, 'publish'])->name('job-postings.publish');
         Route::patch('/job-postings/{jobPosting}/close', [RecruiterJobPostingController::class, 'close'])->name('job-postings.close');
     });
+
+Route::middleware(['auth', 'role:candidate'])
+    ->prefix('candidate')
+    ->name('candidate.')
+    ->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'candidate'])->name('dashboard');
+
+        Route::get('/profile', [CandidateProfileController::class, 'edit'])->name('profile.edit');
+        Route::patch('/profile', [CandidateProfileController::class, 'update'])->name('profile.update');
+
+        Route::get('/resumes', [ResumeController::class, 'index'])->name('resumes.index');
+        Route::post('/resumes', [ResumeController::class, 'store'])->name('resumes.store');
+    });
+
+// Shared by admin, recruiter (with a link to the candidate), and the candidate.
+// The controller checks access on every request.
+Route::middleware('auth')->group(function () {
+    Route::get('/resumes/{resume}/download', [ResumeDownloadController::class, 'show'])->name('resumes.download');
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
