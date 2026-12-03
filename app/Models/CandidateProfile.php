@@ -9,7 +9,18 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class CandidateProfile extends Model
 {
-    protected $fillable = ['user_id', 'phone', 'headline', 'experience_years', 'skills'];
+    protected $fillable = [
+        'user_id', 'phone', 'headline', 'experience_years', 'skills',
+        'college_name', 'branch', 'graduation_year', 'cgpa',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'graduation_year' => 'integer',
+            'cgpa' => 'decimal:2',
+        ];
+    }
 
     public function user(): BelongsTo
     {

@@ -12,11 +12,16 @@ class JobPosting extends Model
     protected $fillable = [
         'company_id', 'created_by', 'title', 'description',
         'location', 'employment_type', 'status', 'published_at',
+        'eligible_batch_year', 'min_cgpa', 'eligible_branch',
     ];
 
     protected function casts(): array
     {
-        return ['published_at' => 'datetime'];
+        return [
+            'published_at' => 'datetime',
+            'eligible_batch_year' => 'integer',
+            'min_cgpa' => 'decimal:2',
+        ];
     }
 
     public function company(): BelongsTo
@@ -47,5 +52,29 @@ class JobPosting extends Model
     public function scopeOfType(Builder $query, ?string $type): Builder
     {
         return $query->when($type, fn (Builder $q) => $q->where('employment_type', $type));
+    }
+
+    /**
+     * Returns the reason a candidate is not eligible for this drive, or null if they are eligible.
+     * A null batch year, branch, or CGPA means that rule does not apply.
+     */
+    public function eligibilityProblem(CandidateProfile $profile): ?string
+    {
+        if ($this->eligible_batch_year !== null
+            && (int) $profile->graduation_year !== (int) $this->eligible_batch_year) {
+            return "This drive is only open to the {$this->eligible_batch_year} batch.";
+        }
+
+        if ($this->eligible_branch !== null
+            && strcasecmp((string) $profile->branch, $this->eligible_branch) !== 0) {
+            return "This drive is only open to {$this->eligible_branch} students.";
+        }
+
+        if ($this->min_cgpa !== null
+            && ($profile->cgpa === null || (float) $profile->cgpa < (float) $this->min_cgpa)) {
+            return "This drive requires a minimum CGPA of {$this->min_cgpa}.";
+        }
+
+        return null;
     }
 }

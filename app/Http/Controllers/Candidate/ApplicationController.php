@@ -39,6 +39,11 @@ class ApplicationController extends Controller
             return back()->with('error', 'Complete your profile (phone, headline and skills) before applying.');
         }
 
+        // Campus eligibility: batch year, branch and CGPA rules set by the recruiter.
+        if ($problem = $jobPosting->eligibilityProblem($profile)) {
+            return back()->with('error', $problem);
+        }
+
         $resume = $profile->resumes()->where('is_current', true)->first();
 
         if (! $resume) {

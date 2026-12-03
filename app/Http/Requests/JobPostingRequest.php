@@ -18,6 +18,9 @@ class JobPostingRequest extends FormRequest
             'description' => ['required', 'string', 'max:5000'],
             'location' => ['nullable', 'string', 'max:255'],
             'employment_type' => ['required', 'in:full_time,part_time,contract,internship'],
+            'eligible_batch_year' => ['nullable', 'integer', 'between:2000,2100'],
+            'min_cgpa' => ['nullable', 'numeric', 'between:0,10'],
+            'eligible_branch' => ['nullable', 'string', 'max:100'],
         ];
     }
 }
