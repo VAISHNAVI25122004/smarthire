@@ -7,7 +7,7 @@ use App\Models\Application;
 use App\Models\CandidateProfile;
 use App\Models\JobPosting;
 use App\Services\ApplicationStatusService;
-use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -59,13 +59,9 @@ class ApplicationController extends Controller
                     'applied_at' => now(),
                 ]);
             });
-        } catch (QueryException $e) {
-            // 1062 = duplicate key: the unique (job, candidate) index caught a second apply.
-            if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
-                return back()->with('error', 'You have already applied to this job.');
-            }
-
-            throw $e;
+                } catch (UniqueConstraintViolationException $e) {
+            // The unique (job, candidate) index caught a second apply.
+            return back()->with('error', 'You have already applied to this job.');
         }
 
         return redirect()->route('candidate.applications.index')
