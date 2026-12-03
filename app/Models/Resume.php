@@ -13,6 +13,7 @@ class Resume extends Model
     protected $fillable = [
         'candidate_profile_id', 'original_name', 'file_path',
         'file_size', 'is_current', 'uploaded_at',
+        'extracted_text', 'analysis', 'analysed_at',
     ];
 
     protected function casts(): array
@@ -20,6 +21,8 @@ class Resume extends Model
         return [
             'is_current' => 'boolean',
             'uploaded_at' => 'datetime',
+            'analysis' => 'array',
+            'analysed_at' => 'datetime',
         ];
     }
 

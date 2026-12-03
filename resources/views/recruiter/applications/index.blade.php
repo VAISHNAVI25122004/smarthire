@@ -12,13 +12,14 @@
                 <div class="p-3 bg-red-100 text-red-800 rounded">{{ $errors->first() }}</div>
             @endif
 
-            <div class="bg-white shadow sm:rounded-lg overflow-hidden">
+            <div class="bg-white shadow sm:rounded-lg overflow-x-auto">
                 <table class="min-w-full text-sm">
                     <thead class="bg-gray-50 text-left">
                         <tr>
                             <th class="p-3">Candidate</th>
                             <th class="p-3">Headline</th>
-                            <th class="p-3">Skills</th>
+                            <th class="p-3">Skills (self-declared)</th>
+                            <th class="p-3">Resume analysis</th>
                             <th class="p-3">Resume</th>
                             <th class="p-3">Status</th>
                             <th class="p-3">Change status</th>
@@ -32,10 +33,35 @@
                                     ['withdrawn']
                                 ));
                             @endphp
-                            <tr class="border-t">
+                            <tr class="border-t align-top">
                                 <td class="p-3">{{ $application->candidateProfile->user->name }}</td>
                                 <td class="p-3">{{ $application->candidateProfile->headline ?? '—' }}</td>
                                 <td class="p-3">{{ $application->candidateProfile->skills ?? '—' }}</td>
+                                <td class="p-3">
+                                    @if (! $application->resume)
+                                        —
+                                    @elseif ($application->resume->analysed_at === null)
+                                        <span class="text-gray-500">Not analysed yet</span>
+                                    @elseif (empty($application->resume->analysis['skills']))
+                                        <span class="text-gray-500">No listed skills found in resume text</span>
+                                    @else
+                                        <ul class="space-y-2">
+                                            @foreach ($application->resume->analysis['skills'] as $item)
+                                                <li>
+                                                    <span class="font-medium">{{ $item['skill'] }}</span>
+                                                    <details class="text-xs text-gray-500">
+                                                        <summary class="cursor-pointer">Evidence</summary>
+                                                        <ul class="list-disc ml-4">
+                                                            @foreach ($item['evidence'] as $line)
+                                                                <li>{{ $line }}</li>
+                                                            @endforeach
+                                                        </ul>
+                                                    </details>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    @endif
+                                </td>
                                 <td class="p-3">
                                     @if ($application->resume)
                                         <a class="underline" href="{{ route('resumes.download', $application->resume) }}">Download</a>
@@ -62,7 +88,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td class="p-3" colspan="6">No applications yet.</td></tr>
+                            <tr><td class="p-3" colspan="7">No applications yet.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

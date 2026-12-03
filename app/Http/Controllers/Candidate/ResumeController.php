@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Candidate;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ResumeUploadRequest;
+use App\Jobs\AnalyseResume;
 use App\Models\CandidateProfile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,11 +32,11 @@ class ResumeController extends Controller
         $path = $file->store('resumes', 'local');
 
         try {
-            DB::transaction(function () use ($profile, $file, $path) {
+            $resume = DB::transaction(function () use ($profile, $file, $path) {
                 // Keep old rows for history; only the newest is current.
                 $profile->resumes()->where('is_current', true)->update(['is_current' => false]);
 
-                $profile->resumes()->create([
+                return $profile->resumes()->create([
                     'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
                     'file_path' => $path,
                     'file_size' => $file->getSize(),
@@ -48,6 +49,9 @@ class ResumeController extends Controller
             Storage::disk('local')->delete($path);
             throw $e;
         }
+
+        // Read and analyse the PDF in the background.
+        AnalyseResume::dispatch($resume->id);
 
         return redirect()->route('candidate.resumes.index')
             ->with('success', 'Resume uploaded.');
