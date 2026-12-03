@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Candidate\ApplicationController as CandidateApplicationController;
 use App\Http\Controllers\Candidate\CandidateProfileController;
 use App\Http\Controllers\Candidate\ResumeController;
@@ -32,6 +33,8 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
         Route::get('/companies', [AdminCompanyController::class, 'index'])->name('companies.index');
         Route::patch('/companies/{company}', [AdminCompanyController::class, 'updateStatus'])->name('companies.update-status');
+        Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::patch('/users/{user}', [AdminUserController::class, 'updateStatus'])->name('users.update-status');
     });
 
 Route::middleware(['auth', 'role:recruiter'])
