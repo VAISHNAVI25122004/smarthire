@@ -3,6 +3,10 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">My Resumes</h2>
     </x-slot>
 
+    @php
+        $current = $resumes->firstWhere('is_current', true);
+    @endphp
+
     <div class="py-12">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-6">
             @if (session('success'))
@@ -19,6 +23,39 @@
                         <x-primary-button>{{ __('Upload') }}</x-primary-button>
                     </div>
                 </form>
+            </div>
+
+            <div class="bg-white p-6 shadow sm:rounded-lg">
+                <h3 class="font-semibold text-gray-800">Skills detected in your current resume</h3>
+                <p class="text-sm text-gray-500 mt-1">
+                    These are found automatically from your resume text. Recruiters see the same list.
+                </p>
+
+                <div class="mt-4 text-sm">
+                    @if (! $current)
+                        <p class="text-gray-500">Upload a resume to see detected skills.</p>
+                    @elseif ($current->analysed_at === null)
+                        <p class="text-gray-500">Analysis is still running. Refresh this page in a moment.</p>
+                    @elseif (empty($current->analysis['skills']))
+                        <p class="text-gray-500">No listed skills were found in your resume text.</p>
+                    @else
+                        <ul class="space-y-3">
+                            @foreach ($current->analysis['skills'] as $item)
+                                <li>
+                                    <span class="font-medium">{{ $item['skill'] }}</span>
+                                    <details class="text-xs text-gray-500">
+                                        <summary class="cursor-pointer">Evidence</summary>
+                                        <ul class="list-disc ml-4">
+                                            @foreach ($item['evidence'] as $line)
+                                                <li>{{ $line }}</li>
+                                            @endforeach
+                                        </ul>
+                                    </details>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
             </div>
 
             <div class="bg-white shadow sm:rounded-lg overflow-hidden">
