@@ -11,8 +11,8 @@ return new class extends Migration
         Schema::create('resumes', function (Blueprint $table) {
             $table->id();
             $table->foreignId('candidate_profile_id')
-                  ->constrained('candidate_profiles')
-                  ->cascadeOnDelete();
+                ->constrained('candidate_profiles')
+                ->cascadeOnDelete();
             $table->string('original_name');
             $table->string('file_path');
             $table->unsignedBigInteger('file_size');

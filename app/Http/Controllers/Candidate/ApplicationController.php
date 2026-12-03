@@ -59,7 +59,7 @@ class ApplicationController extends Controller
                     'applied_at' => now(),
                 ]);
             });
-                } catch (UniqueConstraintViolationException $e) {
+        } catch (UniqueConstraintViolationException $e) {
             // The unique (job, candidate) index caught a second apply.
             return back()->with('error', 'You have already applied to this job.');
         }

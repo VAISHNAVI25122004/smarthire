@@ -10,13 +10,13 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->enum('role', ['admin', 'recruiter', 'candidate'])
-                  ->default('candidate')
-                  ->after('password');
+                ->default('candidate')
+                ->after('password');
             $table->foreignId('company_id')
-                  ->nullable()
-                  ->after('role')
-                  ->constrained('companies')
-                  ->nullOnDelete();
+                ->nullable()
+                ->after('role')
+                ->constrained('companies')
+                ->nullOnDelete();
             $table->boolean('is_active')->default(true)->after('company_id');
 
             $table->index('role');

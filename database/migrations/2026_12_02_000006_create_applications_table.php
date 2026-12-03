@@ -12,8 +12,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('job_posting_id')->constrained('job_postings')->cascadeOnDelete();
             $table->foreignId('candidate_profile_id')
-                  ->constrained('candidate_profiles')
-                  ->cascadeOnDelete();
+                ->constrained('candidate_profiles')
+                ->cascadeOnDelete();
             $table->foreignId('resume_id')->nullable()->constrained('resumes')->nullOnDelete();
             $table->enum('status', [
                 'applied', 'shortlisted', 'interview', 'selected', 'rejected', 'withdrawn',

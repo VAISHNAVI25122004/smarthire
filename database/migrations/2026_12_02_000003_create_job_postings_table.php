@@ -16,7 +16,7 @@ return new class extends Migration
             $table->text('description');
             $table->string('location')->nullable();
             $table->enum('employment_type', ['full_time', 'part_time', 'contract', 'internship'])
-                  ->default('full_time');
+                ->default('full_time');
             $table->enum('status', ['draft', 'published', 'closed'])->default('draft');
             $table->timestamp('published_at')->nullable();
             $table->timestamps();

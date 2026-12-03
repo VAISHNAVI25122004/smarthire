@@ -82,7 +82,7 @@ class DatabaseSeeder extends Seeder
             JobPosting::create($job + [
                 'company_id' => $approved->id,
                 'created_by' => $recruiter->id,
-                'description' => 'Sample description for ' . $job['title'] . '.',
+                'description' => 'Sample description for '.$job['title'].'.',
                 'published_at' => $job['status'] === 'published' ? now() : null,
             ]);
         }

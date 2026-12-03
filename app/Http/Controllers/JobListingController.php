@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Recruiter\JobPostingController;
 use App\Models\JobPosting;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -29,7 +30,7 @@ class JobListingController extends Controller
         return view('jobs.index', [
             'jobs' => $jobs,
             'locations' => $locations,
-            'types' => \App\Http\Controllers\Recruiter\JobPostingController::TYPES,
+            'types' => JobPostingController::TYPES,
         ]);
     }
 
