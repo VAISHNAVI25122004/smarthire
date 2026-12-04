@@ -46,7 +46,7 @@ class ApplicationController extends Controller
             return back()->with('error', 'Complete your profile (phone, headline and skills) before applying.');
         }
 
-        // Campus eligibility: batch year, branch and CGPA rules set by the recruiter.
+        // Campus eligibility: batch year, branch, CGPA, 12th, backlogs and academic gap rules.
         if ($problem = $jobPosting->eligibilityProblem($profile)) {
             return back()->with('error', $problem);
         }
@@ -64,8 +64,11 @@ class ApplicationController extends Controller
             return back()->with('error', 'You have already applied to this job.');
         }
 
+        // Record exactly what the candidate and the drive looked like at this moment.
+        $snapshot = $jobPosting->eligibilitySnapshot($profile);
+
         try {
-            $application = DB::transaction(function () use ($profile, $jobPosting, $resume, $existing, $request) {
+            $application = DB::transaction(function () use ($profile, $jobPosting, $resume, $existing, $request, $snapshot) {
                 if ($existing) {
                     $from = $existing->status;
 
@@ -73,6 +76,7 @@ class ApplicationController extends Controller
                         'status' => 'applied',
                         'resume_id' => $resume->id,
                         'applied_at' => now(),
+                        'eligibility_snapshot' => $snapshot,
                     ]);
 
                     ApplicationStatusHistory::create([
@@ -94,6 +98,7 @@ class ApplicationController extends Controller
                     'resume_id' => $resume->id,
                     'status' => 'applied',
                     'applied_at' => now(),
+                    'eligibility_snapshot' => $snapshot,
                 ]);
 
                 AuditLog::record('application.applied', $created, [

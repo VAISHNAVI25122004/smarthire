@@ -6,7 +6,8 @@
     </x-slot>
 
     @php
-        $branches = ['Computer Science', 'Information Technology', 'Electronics', 'Electrical', 'Mechanical', 'Civil', 'Other'];
+        $branches = config('campus.branches');
+        $selectedBranches = old('eligible_branches', $jobPosting ? $jobPosting->allowedBranches() : []);
     @endphp
 
     <div class="py-12">
@@ -38,6 +39,13 @@
                     <x-input-error :messages="$errors->get('employment_type')" class="mt-2" />
                 </div>
 
+                <div class="mt-4">
+                    <x-input-label for="application_deadline" :value="__('Application deadline (optional)')" />
+                    <x-text-input id="application_deadline" name="application_deadline" type="datetime-local" class="block mt-1 w-full"
+                                  :value="old('application_deadline', $jobPosting?->application_deadline?->format('Y-m-d\TH:i'))" />
+                    <x-input-error :messages="$errors->get('application_deadline')" class="mt-2" />
+                </div>
+
                 <fieldset class="mt-6 border border-gray-200 rounded-md p-4">
                     <legend class="px-1 text-sm font-medium text-gray-700">Eligibility (leave blank for no restriction)</legend>
 
@@ -49,6 +57,16 @@
                     </div>
 
                     <div class="mt-4">
+                        <x-input-label for="eligible_branches" :value="__('Branches (hold Ctrl to select several)')" />
+                        <select id="eligible_branches" name="eligible_branches[]" multiple size="5" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm">
+                            @foreach ($branches as $branch)
+                                <option value="{{ $branch }}" @selected(in_array($branch, $selectedBranches))>{{ $branch }}</option>
+                            @endforeach
+                        </select>
+                        <x-input-error :messages="$errors->get('eligible_branches')" class="mt-2" />
+                    </div>
+
+                    <div class="mt-4">
                         <x-input-label for="min_cgpa" :value="__('Minimum CGPA (out of 10)')" />
                         <x-text-input id="min_cgpa" name="min_cgpa" type="number" step="0.01" min="0" max="10" class="block mt-1 w-full"
                                       :value="old('min_cgpa', $jobPosting?->min_cgpa)" placeholder="e.g. 7.0" />
@@ -56,14 +74,24 @@
                     </div>
 
                     <div class="mt-4">
-                        <x-input-label for="eligible_branch" :value="__('Branch')" />
-                        <select id="eligible_branch" name="eligible_branch" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                            <option value="">Any branch</option>
-                            @foreach ($branches as $branch)
-                                <option value="{{ $branch }}" @selected(old('eligible_branch', $jobPosting?->eligible_branch) === $branch)>{{ $branch }}</option>
-                            @endforeach
-                        </select>
-                        <x-input-error :messages="$errors->get('eligible_branch')" class="mt-2" />
+                        <x-input-label for="min_twelfth_percentage" :value="__('Minimum 12th percentage')" />
+                        <x-text-input id="min_twelfth_percentage" name="min_twelfth_percentage" type="number" step="0.01" min="0" max="100" class="block mt-1 w-full"
+                                      :value="old('min_twelfth_percentage', $jobPosting?->min_twelfth_percentage)" placeholder="e.g. 75" />
+                        <x-input-error :messages="$errors->get('min_twelfth_percentage')" class="mt-2" />
+                    </div>
+
+                    <div class="mt-4">
+                        <x-input-label for="max_backlogs" :value="__('Maximum active backlogs allowed')" />
+                        <x-text-input id="max_backlogs" name="max_backlogs" type="number" min="0" max="20" class="block mt-1 w-full"
+                                      :value="old('max_backlogs', $jobPosting?->max_backlogs)" placeholder="e.g. 0 for none" />
+                        <x-input-error :messages="$errors->get('max_backlogs')" class="mt-2" />
+                    </div>
+
+                    <div class="mt-4">
+                        <x-input-label for="max_academic_gap_years" :value="__('Maximum academic gap (years)')" />
+                        <x-text-input id="max_academic_gap_years" name="max_academic_gap_years" type="number" min="0" max="10" class="block mt-1 w-full"
+                                      :value="old('max_academic_gap_years', $jobPosting?->max_academic_gap_years)" placeholder="e.g. 1" />
+                        <x-input-error :messages="$errors->get('max_academic_gap_years')" class="mt-2" />
                     </div>
                 </fieldset>
 

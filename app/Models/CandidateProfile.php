@@ -15,6 +15,7 @@ class CandidateProfile extends Model
     protected $fillable = [
         'user_id', 'phone', 'headline', 'experience_years', 'skills',
         'college_name', 'branch', 'graduation_year', 'cgpa',
+        'backlogs', 'twelfth_percentage', 'academic_gap_years',
     ];
 
     protected function casts(): array
@@ -22,6 +23,9 @@ class CandidateProfile extends Model
         return [
             'graduation_year' => 'integer',
             'cgpa' => 'decimal:2',
+            'backlogs' => 'integer',
+            'twelfth_percentage' => 'decimal:2',
+            'academic_gap_years' => 'integer',
         ];
     }
 

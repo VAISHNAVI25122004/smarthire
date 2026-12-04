@@ -10,11 +10,15 @@ class Application extends Model
 {
     protected $fillable = [
         'job_posting_id', 'candidate_profile_id', 'resume_id', 'status', 'applied_at',
+        'eligibility_snapshot',
     ];
 
     protected function casts(): array
     {
-        return ['applied_at' => 'datetime'];
+        return [
+            'applied_at' => 'datetime',
+            'eligibility_snapshot' => 'array',
+        ];
     }
 
     public function jobPosting(): BelongsTo
@@ -36,7 +40,8 @@ class Application extends Model
     {
         return $this->hasMany(ApplicationStatusHistory::class);
     }
-        public function interviews(): \Illuminate\Database\Eloquent\Relations\HasMany
+
+    public function interviews(): HasMany
     {
         return $this->hasMany(Interview::class)->orderBy('scheduled_at');
     }

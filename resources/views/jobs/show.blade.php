@@ -10,7 +10,13 @@
         $deadlinePassed = $jobPosting->application_deadline?->isPast() ?? false;
         $eligibilityProblem = $profile ? $jobPosting->eligibilityProblem($profile) : null;
         $canApply = $candidate && $jobPosting->status === 'published' && (! $alreadyApplied || $withdrawn) && ! $deadlinePassed && $eligibilityProblem === null;
-        $hasRules = $jobPosting->eligible_batch_year || $jobPosting->eligible_branch || $jobPosting->min_cgpa !== null;
+        $branchList = $jobPosting->allowedBranches();
+        $hasRules = $jobPosting->eligible_batch_year
+            || $branchList !== []
+            || $jobPosting->min_cgpa !== null
+            || $jobPosting->min_twelfth_percentage !== null
+            || $jobPosting->max_backlogs !== null
+            || $jobPosting->max_academic_gap_years !== null;
     @endphp
 
     <h2 class="page-title">{{ $jobPosting->title }}</h2>
@@ -37,11 +43,20 @@
                 @if ($jobPosting->eligible_batch_year)
                     <li>Graduation batch: {{ $jobPosting->eligible_batch_year }}</li>
                 @endif
-                @if ($jobPosting->eligible_branch)
-                    <li>Branch: {{ $jobPosting->eligible_branch }}</li>
+                @if ($branchList !== [])
+                    <li>Branch: {{ implode(', ', $branchList) }}</li>
                 @endif
                 @if ($jobPosting->min_cgpa !== null)
                     <li>Minimum CGPA: {{ $jobPosting->min_cgpa }}</li>
+                @endif
+                @if ($jobPosting->min_twelfth_percentage !== null)
+                    <li>Minimum 12th percentage: {{ $jobPosting->min_twelfth_percentage }}%</li>
+                @endif
+                @if ($jobPosting->max_backlogs !== null)
+                    <li>Active backlogs allowed: up to {{ $jobPosting->max_backlogs }}</li>
+                @endif
+                @if ($jobPosting->max_academic_gap_years !== null)
+                    <li>Academic gap allowed: up to {{ $jobPosting->max_academic_gap_years }} year(s)</li>
                 @endif
             </ul>
         </div>

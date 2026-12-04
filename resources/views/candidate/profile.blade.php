@@ -3,15 +3,9 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">My Profile</h2>
     </x-slot>
 
-    @php
-        $branches = ['Computer Science', 'Information Technology', 'Electronics', 'Electrical', 'Mechanical', 'Civil', 'Other'];
-    @endphp
-
     <div class="py-12">
         <div class="max-w-2xl mx-auto sm:px-6 lg:px-8 bg-white p-6 shadow sm:rounded-lg">
-            @if (session('success'))
-                <div class="mb-4 p-3 bg-green-100 text-green-800 rounded">{{ session('success') }}</div>
-            @endif
+            <x-flash />
 
             <form method="POST" action="{{ route('candidate.profile.update') }}">
                 @csrf
@@ -54,7 +48,7 @@
                         <x-input-label for="branch" :value="__('Branch')" />
                         <select id="branch" name="branch" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm">
                             <option value="">Select a branch</option>
-                            @foreach ($branches as $branch)
+                            @foreach (config('campus.branches') as $branch)
                                 <option value="{{ $branch }}" @selected(old('branch', $profile->branch) === $branch)>{{ $branch }}</option>
                             @endforeach
                         </select>
@@ -71,6 +65,24 @@
                         <x-input-label for="cgpa" :value="__('CGPA (out of 10)')" />
                         <x-text-input id="cgpa" name="cgpa" type="number" step="0.01" min="0" max="10" class="block mt-1 w-full" :value="old('cgpa', $profile->cgpa)" placeholder="e.g. 7.8" />
                         <x-input-error :messages="$errors->get('cgpa')" class="mt-2" />
+                    </div>
+
+                    <div class="mt-4">
+                        <x-input-label for="twelfth_percentage" :value="__('12th percentage')" />
+                        <x-text-input id="twelfth_percentage" name="twelfth_percentage" type="number" step="0.01" min="0" max="100" class="block mt-1 w-full" :value="old('twelfth_percentage', $profile->twelfth_percentage)" placeholder="e.g. 85.5" />
+                        <x-input-error :messages="$errors->get('twelfth_percentage')" class="mt-2" />
+                    </div>
+
+                    <div class="mt-4">
+                        <x-input-label for="backlogs" :value="__('Active backlogs (arrears)')" />
+                        <x-text-input id="backlogs" name="backlogs" type="number" min="0" max="20" class="block mt-1 w-full" :value="old('backlogs', $profile->backlogs)" required />
+                        <x-input-error :messages="$errors->get('backlogs')" class="mt-2" />
+                    </div>
+
+                    <div class="mt-4">
+                        <x-input-label for="academic_gap_years" :value="__('Academic gap (years)')" />
+                        <x-text-input id="academic_gap_years" name="academic_gap_years" type="number" min="0" max="10" class="block mt-1 w-full" :value="old('academic_gap_years', $profile->academic_gap_years)" required />
+                        <x-input-error :messages="$errors->get('academic_gap_years')" class="mt-2" />
                     </div>
                 </fieldset>
 
