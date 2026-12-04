@@ -10,6 +10,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JobListingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Recruiter\ApplicationController as RecruiterApplicationController;
+use App\Http\Controllers\Recruiter\AnalyticsController as RecruiterAnalyticsController;
 use App\Http\Controllers\Recruiter\CompanyController as RecruiterCompanyController;
 use App\Http\Controllers\Recruiter\InterviewController as RecruiterInterviewController;
 use App\Http\Controllers\Recruiter\JobPostingController as RecruiterJobPostingController;
@@ -46,6 +47,7 @@ Route::middleware(['auth', 'role:recruiter'])
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'recruiter'])->name('dashboard');
         Route::get('/pending', [DashboardController::class, 'pending'])->name('pending');
+        Route::get('/analytics', [RecruiterAnalyticsController::class, 'index'])->name('analytics.index');
 
         Route::get('/company', [RecruiterCompanyController::class, 'edit'])->name('company.edit');
         Route::patch('/company', [RecruiterCompanyController::class, 'update'])->name('company.update');
