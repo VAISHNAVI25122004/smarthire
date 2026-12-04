@@ -19,7 +19,7 @@ class ApplicationStatusChanged extends Notification implements ShouldQueue
 
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['mail', 'database'];
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -32,5 +32,16 @@ class ApplicationStatusChanged extends Notification implements ShouldQueue
             ->greeting("Hello {$notifiable->name},")
             ->line("Your application for {$job->title} at {$job->company->name} is now: {$status}.")
             ->line('Log in to SmartHire to see your application history.');
+    }
+
+    public function toArray(object $notifiable): array
+    {
+        $job = $this->application->jobPosting;
+        $status = ucfirst($this->newStatus);
+
+        return [
+            'message' => "Your application for {$job->title} is now: {$status}.",
+            'url' => route('candidate.applications.index'),
+        ];
     }
 }

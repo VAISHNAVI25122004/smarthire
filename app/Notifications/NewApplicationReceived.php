@@ -16,7 +16,7 @@ class NewApplicationReceived extends Notification implements ShouldQueue
 
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['mail', 'database'];
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -30,5 +30,16 @@ class NewApplicationReceived extends Notification implements ShouldQueue
             ->line("{$candidate->name} applied for {$job->title}.")
             ->action('Review applicants', route('recruiter.job-postings.applications', $job))
             ->line('Review the resume and move the applicant through the pipeline.');
+    }
+
+    public function toArray(object $notifiable): array
+    {
+        $job = $this->application->jobPosting;
+        $candidate = $this->application->candidateProfile->user;
+
+        return [
+            'message' => "{$candidate->name} applied for {$job->title}.",
+            'url' => route('recruiter.job-postings.applications', $job),
+        ];
     }
 }

@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Candidate\AnnouncementController as CandidateAnnouncementController;
 use App\Http\Controllers\Officer\AcademicVerificationController as OfficerVerificationController;
 use App\Http\Controllers\Officer\AnnouncementController as OfficerAnnouncementController;
-
+use App\Http\Controllers\NotificationController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -30,6 +30,7 @@ Route::get('/jobs', [JobListingController::class, 'index'])->name('jobs.index');
 Route::get('/jobs/{jobPosting}', [JobListingController::class, 'show'])->name('jobs.show');
 
 Route::middleware('auth')->group(function () {
+        Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 });
 

@@ -40,6 +40,7 @@
             </div>
 
             <div class="hidden sm:flex sm:items-center sm:ms-6">
+                <x-notification-bell />
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-gray-600 bg-white hover:text-gray-900 focus:outline-none transition">
