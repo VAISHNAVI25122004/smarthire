@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Announcement;
 use App\Models\Company;
+use App\Models\CandidateProfile;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -15,6 +17,7 @@ class DashboardController extends Controller
             'admin' => redirect()->route('admin.dashboard'),
             'recruiter' => redirect()->route('recruiter.dashboard'),
             'candidate' => redirect()->route('candidate.dashboard'),
+            'placement_officer' => redirect()->route('officer.dashboard'),
             default => abort(403),
         };
     }
@@ -54,6 +57,14 @@ class DashboardController extends Controller
     {
         return view('candidate.dashboard', [
             'profile' => $request->user()->candidateProfile,
+        ]);
+    }
+
+    public function placementOfficer()
+    {
+        return view('officer.dashboard', [
+            'unverifiedCount' => CandidateProfile::whereNull('academic_verified_at')->count(),
+            'announcementCount' => Announcement::count(),
         ]);
     }
 }

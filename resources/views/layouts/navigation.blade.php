@@ -5,15 +5,20 @@
     if ($user->isCandidate()) {
         $navLinks[] = ['label' => 'Jobs', 'href' => route('jobs.index'), 'active' => request()->is('jobs*')];
         $navLinks[] = ['label' => 'My applications', 'href' => url('/candidate/applications'), 'active' => request()->is('candidate/applications*')];
+        $navLinks[] = ['label' => 'Announcements', 'href' => route('candidate.announcements.index'), 'active' => request()->is('candidate/announcements*')];
         $navLinks[] = ['label' => 'My profile', 'href' => url('/candidate/profile'), 'active' => request()->is('candidate/profile*')];
     } elseif ($user->isRecruiter()) {
         $navLinks[] = ['label' => 'Job postings', 'href' => url('/recruiter/job-postings'), 'active' => request()->is('recruiter/job-postings*')];
         $navLinks[] = ['label' => 'Pending', 'href' => url('/recruiter/pending'), 'active' => request()->is('recruiter/pending*')];
         $navLinks[] = ['label' => 'Analytics', 'href' => url('/recruiter/analytics'), 'active' => request()->is('recruiter/analytics*')];
-    } elseif ($user->role === 'admin') {
+    } elseif ($user->isAdmin()) {
         $navLinks[] = ['label' => 'Audit log', 'href' => url('/admin/audit-log'), 'active' => request()->is('admin/audit-log*')];
+    } elseif ($user->isPlacementOfficer()) {
+        $navLinks[] = ['label' => 'Verification', 'href' => route('officer.verifications.index'), 'active' => request()->is('officer/verifications*')];
+        $navLinks[] = ['label' => 'Announcements', 'href' => route('officer.announcements.index'), 'active' => request()->is('officer/announcements*')];
     }
 @endphp
+
 
 <nav x-data="{ open: false }" class="bg-white border-b border-gray-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

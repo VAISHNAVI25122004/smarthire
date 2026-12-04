@@ -16,6 +16,10 @@ use App\Http\Controllers\Recruiter\InterviewController as RecruiterInterviewCont
 use App\Http\Controllers\Recruiter\JobPostingController as RecruiterJobPostingController;
 use App\Http\Controllers\ResumeDownloadController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Candidate\AnnouncementController as CandidateAnnouncementController;
+use App\Http\Controllers\Officer\AcademicVerificationController as OfficerVerificationController;
+use App\Http\Controllers\Officer\AnnouncementController as OfficerAnnouncementController;
+
 
 Route::get('/', function () {
     return view('welcome');
@@ -79,8 +83,22 @@ Route::middleware(['auth', 'role:candidate'])
         Route::post('/resumes', [ResumeController::class, 'store'])->name('resumes.store')->middleware('throttle:10,1');
 
         Route::get('/applications', [CandidateApplicationController::class, 'index'])->name('applications.index');
+        Route::get('/announcements', [CandidateAnnouncementController::class, 'index'])->name('announcements.index');
         Route::post('/jobs/{jobPosting}/apply', [CandidateApplicationController::class, 'apply'])->name('jobs.apply')->middleware('throttle:10,1');
         Route::patch('/applications/{application}/withdraw', [CandidateApplicationController::class, 'withdraw'])->name('applications.withdraw');
+    });
+
+    Route::middleware(['auth', 'role:placement_officer'])
+    ->prefix('officer')
+    ->name('officer.')
+    ->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'placementOfficer'])->name('dashboard');
+        Route::get('/verifications', [OfficerVerificationController::class, 'index'])->name('verifications.index');
+        Route::patch('/verifications/{profile}', [OfficerVerificationController::class, 'verify'])->name('verifications.verify');
+        Route::delete('/verifications/{profile}', [OfficerVerificationController::class, 'unverify'])->name('verifications.unverify');
+        Route::get('/announcements', [OfficerAnnouncementController::class, 'index'])->name('announcements.index');
+        Route::post('/announcements', [OfficerAnnouncementController::class, 'store'])->name('announcements.store');
+        Route::delete('/announcements/{announcement}', [OfficerAnnouncementController::class, 'destroy'])->name('announcements.destroy');
     });
 
 // Shared by admin, recruiter (with an application to the candidate), and the candidate.

@@ -57,4 +57,9 @@ class User extends Authenticatable
     {
         return $this->role === 'candidate';
     }
+
+    public function isPlacementOfficer(): bool
+    {
+        return $this->role === 'placement_officer';
+    }
 }
