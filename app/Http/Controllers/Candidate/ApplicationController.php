@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Candidate;
 
 use App\Http\Controllers\Controller;
 use App\Models\Application;
+use App\Models\ApplicationStatusHistory;
+use App\Models\AuditLog;
 use App\Models\CandidateProfile;
 use App\Models\JobPosting;
 use App\Notifications\NewApplicationReceived;
@@ -34,6 +36,10 @@ class ApplicationController extends Controller
             return back()->with('error', 'This position is closed.');
         }
 
+        if ($jobPosting->application_deadline && $jobPosting->application_deadline->isPast()) {
+            return back()->with('error', 'The application deadline for this drive has passed.');
+        }
+
         $profile = CandidateProfile::firstOrCreate(['user_id' => $request->user()->id]);
 
         if (! $profile->phone || ! $profile->headline || ! $profile->skills) {
@@ -51,17 +57,53 @@ class ApplicationController extends Controller
             return back()->with('error', 'Upload a resume before applying.');
         }
 
+        $existing = $profile->applications()->where('job_posting_id', $jobPosting->id)->first();
+
+        // Only one active application per drive. A withdrawn one can be reactivated.
+        if ($existing && $existing->status !== 'withdrawn') {
+            return back()->with('error', 'You have already applied to this job.');
+        }
+
         try {
-            $application = DB::transaction(function () use ($profile, $jobPosting, $resume) {
-                return $profile->applications()->create([
+            $application = DB::transaction(function () use ($profile, $jobPosting, $resume, $existing, $request) {
+                if ($existing) {
+                    $from = $existing->status;
+
+                    $existing->update([
+                        'status' => 'applied',
+                        'resume_id' => $resume->id,
+                        'applied_at' => now(),
+                    ]);
+
+                    ApplicationStatusHistory::create([
+                        'application_id' => $existing->id,
+                        'from_status' => $from,
+                        'to_status' => 'applied',
+                        'changed_by' => $request->user()->id,
+                    ]);
+
+                    AuditLog::record('application.reapplied', $existing, [
+                        'job_posting_id' => $jobPosting->id,
+                    ]);
+
+                    return $existing;
+                }
+
+                $created = $profile->applications()->create([
                     'job_posting_id' => $jobPosting->id,
                     'resume_id' => $resume->id,
                     'status' => 'applied',
                     'applied_at' => now(),
                 ]);
+
+                AuditLog::record('application.applied', $created, [
+                    'job_posting_id' => $jobPosting->id,
+                ]);
+
+                return $created;
             });
         } catch (UniqueConstraintViolationException $e) {
-            // The unique (job, candidate) index caught a second apply.
+            // Two applies at the same moment: the second one is refused.
             return back()->with('error', 'You have already applied to this job.');
         }
 
@@ -69,7 +111,7 @@ class ApplicationController extends Controller
         $jobPosting->creator?->notify(new NewApplicationReceived($application));
 
         return redirect()->route('candidate.applications.index')
-            ->with('success', 'Application submitted.');
+            ->with('success', $existing ? 'Application submitted again.' : 'Application submitted.');
     }
 
     public function withdraw(Request $request, Application $application, ApplicationStatusService $statuses): RedirectResponse

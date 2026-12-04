@@ -15,7 +15,7 @@ class JobPosting extends Model
     protected $fillable = [
         'company_id', 'created_by', 'title', 'description',
         'location', 'employment_type', 'status', 'published_at',
-        'eligible_batch_year', 'min_cgpa', 'eligible_branch',
+        'eligible_batch_year', 'min_cgpa', 'eligible_branch', 'application_deadline',
     ];
 
     protected function casts(): array
@@ -24,6 +24,7 @@ class JobPosting extends Model
             'published_at' => 'datetime',
             'eligible_batch_year' => 'integer',
             'min_cgpa' => 'decimal:2',
+            'application_deadline' => 'datetime',
         ];
     }
 

@@ -7,15 +7,21 @@
             : null;
         $alreadyApplied = $existing !== null;
         $withdrawn = $existing?->status === 'withdrawn';
+        $deadlinePassed = $jobPosting->application_deadline?->isPast() ?? false;
         $eligibilityProblem = $profile ? $jobPosting->eligibilityProblem($profile) : null;
-        $canApply = $candidate && $jobPosting->status === 'published' && ! $alreadyApplied && $eligibilityProblem === null;
+        $canApply = $candidate && $jobPosting->status === 'published' && (! $alreadyApplied || $withdrawn) && ! $deadlinePassed && $eligibilityProblem === null;
         $hasRules = $jobPosting->eligible_batch_year || $jobPosting->eligible_branch || $jobPosting->min_cgpa !== null;
     @endphp
 
     <h2 class="text-2xl font-semibold">{{ $jobPosting->title }}</h2>
-    <p class="text-sm text-gray-600 mb-4">
+    <p class="text-sm text-gray-600 mb-2">
         {{ $jobPosting->company->name }} · {{ $jobPosting->location ?? 'Location not specified' }} · {{ str_replace('_', ' ', $jobPosting->employment_type) }}
     </p>
+    @if ($jobPosting->application_deadline)
+        <p class="text-sm font-medium mb-4">
+            Apply by {{ $jobPosting->application_deadline->format('d M Y, H:i') }}
+        </p>
+    @endif
 
     @if (session('success'))
         <div class="mb-4 p-3 bg-green-100 text-green-800 rounded">{{ session('success') }}</div>
@@ -51,10 +57,10 @@
         @guest
             <a class="underline" href="{{ route('login') }}">Log in to apply</a>
         @else
-            @if ($withdrawn)
-                <p class="text-gray-700 font-medium">You withdrew from this drive, so you cannot apply again.</p>
-            @elseif ($alreadyApplied)
+            @if ($alreadyApplied && ! $withdrawn)
                 <p class="text-green-700 font-medium">You have already applied to this drive.</p>
+            @elseif ($candidate && $deadlinePassed)
+                <p class="text-red-700">The application deadline for this drive has passed.</p>
             @elseif ($canApply)
                 <form method="POST" action="{{ route('candidate.jobs.apply', $jobPosting) }}">
                     @csrf
