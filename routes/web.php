@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
+use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Candidate\ApplicationController as CandidateApplicationController;
 use App\Http\Controllers\Candidate\CandidateProfileController;
@@ -36,6 +37,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::patch('/companies/{company}', [AdminCompanyController::class, 'updateStatus'])->name('companies.update-status');
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
         Route::patch('/users/{user}', [AdminUserController::class, 'updateStatus'])->name('users.update-status');
+        Route::get('/audit-log', [AdminAuditLogController::class, 'index'])->name('audit-log.index');
     });
 
 Route::middleware(['auth', 'role:recruiter'])
@@ -72,10 +74,10 @@ Route::middleware(['auth', 'role:candidate'])
         Route::patch('/profile', [CandidateProfileController::class, 'update'])->name('profile.update');
 
         Route::get('/resumes', [ResumeController::class, 'index'])->name('resumes.index');
-        Route::post('/resumes', [ResumeController::class, 'store'])->name('resumes.store');
+        Route::post('/resumes', [ResumeController::class, 'store'])->name('resumes.store')->middleware('throttle:10,1');
 
         Route::get('/applications', [CandidateApplicationController::class, 'index'])->name('applications.index');
-        Route::post('/jobs/{jobPosting}/apply', [CandidateApplicationController::class, 'apply'])->name('jobs.apply');
+        Route::post('/jobs/{jobPosting}/apply', [CandidateApplicationController::class, 'apply'])->name('jobs.apply')->middleware('throttle:10,1');
         Route::patch('/applications/{application}/withdraw', [CandidateApplicationController::class, 'withdraw'])->name('applications.withdraw');
     });
 

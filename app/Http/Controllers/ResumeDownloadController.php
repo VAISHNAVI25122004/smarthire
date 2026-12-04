@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Application;
+use App\Models\AuditLog;
 use App\Models\Resume;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -14,6 +15,10 @@ class ResumeDownloadController extends Controller
     {
         abort_unless($this->canView($request->user(), $resume), 403);
         abort_unless(Storage::disk('local')->exists($resume->file_path), 404);
+
+        AuditLog::record('resume.downloaded', $resume, [
+            'candidate_profile_id' => $resume->candidate_profile_id,
+        ]);
 
         return Storage::disk('local')->download($resume->file_path, $resume->original_name);
     }

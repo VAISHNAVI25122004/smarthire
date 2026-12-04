@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Application;
+use App\Models\AuditLog;
 use App\Models\Interview;
 use App\Models\InterviewScorecard;
 use App\Models\User;
@@ -32,6 +33,11 @@ class InterviewService
             'created_by' => $actor->id,
         ]);
 
+        AuditLog::record('interview.scheduled', $interview, [
+            'application_id' => $application->id,
+            'round_name' => $interview->round_name,
+        ]);
+
         if ($application->status === 'shortlisted') {
             $this->statuses->transition($application, 'interview', $actor);
         }
@@ -45,7 +51,7 @@ class InterviewService
 
         abort_if($interview->status === 'cancelled', 422, 'This interview was cancelled.');
 
-        return InterviewScorecard::updateOrCreate(
+        $card = InterviewScorecard::updateOrCreate(
             ['interview_id' => $interview->id, 'user_id' => $actor->id],
             [
                 'rating' => $data['rating'],
@@ -53,6 +59,13 @@ class InterviewService
                 'notes' => $data['notes'] ?? null,
             ],
         );
+
+        AuditLog::record('scorecard.saved', $interview, [
+            'rating' => $card->rating,
+            'recommendation' => $card->recommendation,
+        ]);
+
+        return $card;
     }
 
     private function ensureSameCompany(int $jobCompanyId, User $actor): void

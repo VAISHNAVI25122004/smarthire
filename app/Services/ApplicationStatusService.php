@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Application;
 use App\Models\ApplicationStatusHistory;
+use App\Models\AuditLog;
 use App\Models\User;
 use App\Notifications\ApplicationStatusChanged;
 use Illuminate\Support\Facades\DB;
@@ -52,6 +53,11 @@ class ApplicationStatusService
                 'from_status' => $from,
                 'to_status' => $to,
                 'changed_by' => $actor->id,
+            ]);
+
+            AuditLog::record('application.status_changed', $locked, [
+                'from' => $from,
+                'to' => $to,
             ]);
         });
 
