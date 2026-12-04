@@ -22,7 +22,7 @@ class ApplicationController extends Controller
 
         return view('candidate.applications', [
             'applications' => $profile->applications()
-                ->with('jobPosting.company')
+                ->with('jobPosting.company', 'interviews')
                 ->latest('applied_at')
                 ->get(),
         ]);

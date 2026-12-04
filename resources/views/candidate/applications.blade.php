@@ -16,21 +16,37 @@
             @endif
 
             @forelse ($applications as $application)
-                <div class="bg-white p-4 shadow sm:rounded-lg flex justify-between items-center">
-                    <div>
-                        <p class="font-semibold">{{ $application->jobPosting->title }}</p>
-                        <p class="text-sm text-gray-600">
-                            {{ $application->jobPosting->company->name }} · Applied {{ $application->applied_at->format('d M Y') }}
-                        </p>
-                        <p class="text-sm capitalize">Status: {{ $application->status }}</p>
+                <div class="bg-white p-4 shadow sm:rounded-lg">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="font-semibold">{{ $application->jobPosting->title }}</p>
+                            <p class="text-sm text-gray-600">
+                                {{ $application->jobPosting->company->name }} · Applied {{ $application->applied_at->format('d M Y') }}
+                            </p>
+                            <p class="text-sm capitalize">Status: {{ $application->status }}</p>
+                        </div>
+
+                        @if ($application->status === 'applied')
+                            <form method="POST" action="{{ route('candidate.applications.withdraw', $application) }}">
+                                @csrf
+                                @method('PATCH')
+                                <button class="underline text-sm">Withdraw</button>
+                            </form>
+                        @endif
                     </div>
 
-                    @if ($application->status === 'applied')
-                        <form method="POST" action="{{ route('candidate.applications.withdraw', $application) }}">
-                            @csrf
-                            @method('PATCH')
-                            <button class="underline text-sm">Withdraw</button>
-                        </form>
+                    @if ($application->interviews->isNotEmpty())
+                        <div class="mt-3 border-t pt-3 text-sm">
+                            <p class="font-medium mb-1">Interviews</p>
+                            @foreach ($application->interviews as $interview)
+                                <p>
+                                    {{ $interview->round_name }} · {{ $interview->scheduled_at->format('d M Y, H:i') }}
+                                    · {{ ucfirst($interview->mode) }}
+                                    @if ($interview->location) — {{ $interview->location }} @endif
+                                    · <span class="capitalize">{{ $interview->status }}</span>
+                                </p>
+                            @endforeach
+                        </div>
                     @endif
                 </div>
             @empty
