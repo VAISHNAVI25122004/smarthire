@@ -21,6 +21,7 @@
                             <th class="p-3">Skills (self-declared)</th>
                             <th class="p-3">Resume analysis</th>
                             <th class="p-3">Resume</th>
+                            <th class="p-3">Stage</th>
                             <th class="p-3">Status</th>
                             <th class="p-3">Change status</th>
                         </tr>
@@ -68,6 +69,21 @@
                                         <a class="underline" href="{{ route('resumes.download', $application->resume) }}">Download</a>
                                     @else
                                         —
+                                    @endif
+                                </td>
+                                                                <td class="p-3">
+                                    <div class="text-sm mb-1">{{ $application->recruitmentStage?->name ?? 'Not staged' }}</div>
+                                    @if (in_array($application->status, ['applied', 'shortlisted', 'interview', 'selected'], true))
+                                        <form method="POST" action="{{ route('recruiter.applications.move-stage', $application) }}" class="flex gap-2">
+                                            @csrf
+                                            @method('PATCH')
+                                            <select name="stage_id" class="border-gray-300 rounded-md text-sm">
+                                                @foreach ($jobPosting->stages as $stage)
+                                                    <option value="{{ $stage->id }}" @selected((int) $application->recruitment_stage_id === $stage->id)>{{ $stage->name }}</option>
+                                                @endforeach
+                                            </select>
+                                            <button class="px-3 py-1 bg-gray-800 text-white rounded-md text-sm">Move</button>
+                                        </form>
                                     @endif
                                 </td>
                                 <td class="p-3 capitalize">{{ $application->status }}</td>

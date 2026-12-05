@@ -27,6 +27,7 @@ use App\Http\Controllers\TwoFactorController;
 use App\Http\Middleware\EnsureTwoFactor;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\Recruiter\RecruitmentStageController;
+use App\Http\Controllers\Recruiter\ApplicationStageController;
 
 
 Route::get('/', function () {
@@ -38,7 +39,7 @@ Route::get('/jobs', [JobListingController::class, 'index'])->name('jobs.index');
 Route::get('/jobs/{jobPosting}', [JobListingController::class, 'show'])->name('jobs.show');
 
 Route::middleware('auth')->group(function () {
-        Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 });
 
@@ -85,6 +86,7 @@ Route::middleware(['auth', 'role:recruiter', EnsureTwoFactor::class])
         Route::patch('/interviews/{interview}/reschedule', [RecruiterInterviewController::class, 'reschedule'])->name('interviews.reschedule');
         Route::patch('/interviews/{interview}/cancel', [RecruiterInterviewController::class, 'cancel'])->name('interviews.cancel');
         Route::post('/applications/{application}/offer', [RecruiterOfferController::class, 'store'])->name('applications.offer.store');
+        Route::patch('applications/{application}/stage', [ApplicationStageController::class, 'move'])->name('applications.move-stage');
     });
 
 Route::middleware(['auth', 'role:candidate'])
