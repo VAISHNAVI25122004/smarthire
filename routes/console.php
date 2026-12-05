@@ -12,3 +12,5 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::command('drives:close-expired')->hourly();
 
 Schedule::command('interviews:send-reminders')->hourly();
+
+Schedule::command('offers:expire')->hourly();

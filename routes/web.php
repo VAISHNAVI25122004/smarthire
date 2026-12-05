@@ -20,6 +20,8 @@ use App\Http\Controllers\Candidate\AnnouncementController as CandidateAnnounceme
 use App\Http\Controllers\Officer\AcademicVerificationController as OfficerVerificationController;
 use App\Http\Controllers\Officer\AnnouncementController as OfficerAnnouncementController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Candidate\OfferController as CandidateOfferController;
+use App\Http\Controllers\Recruiter\OfferController as RecruiterOfferController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -71,6 +73,7 @@ Route::middleware(['auth', 'role:recruiter'])
         Route::post('/interviews/{interview}/scorecard', [RecruiterInterviewController::class, 'scorecard'])->name('interviews.scorecard');
         Route::patch('/interviews/{interview}/reschedule', [RecruiterInterviewController::class, 'reschedule'])->name('interviews.reschedule');
         Route::patch('/interviews/{interview}/cancel', [RecruiterInterviewController::class, 'cancel'])->name('interviews.cancel');
+        Route::post('/applications/{application}/offer', [RecruiterOfferController::class, 'store'])->name('applications.offer.store');
     });
 
 Route::middleware(['auth', 'role:candidate'])
@@ -89,6 +92,7 @@ Route::middleware(['auth', 'role:candidate'])
         Route::get('/announcements', [CandidateAnnouncementController::class, 'index'])->name('announcements.index');
         Route::post('/jobs/{jobPosting}/apply', [CandidateApplicationController::class, 'apply'])->name('jobs.apply')->middleware('throttle:10,1');
         Route::patch('/applications/{application}/withdraw', [CandidateApplicationController::class, 'withdraw'])->name('applications.withdraw');
+        Route::patch('/applications/{application}/offer', [CandidateOfferController::class, 'respond'])->name('applications.offer.respond');
     });
 
     Route::middleware(['auth', 'role:placement_officer'])

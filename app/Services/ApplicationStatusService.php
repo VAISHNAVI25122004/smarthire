@@ -12,26 +12,42 @@ use Illuminate\Validation\ValidationException;
 
 class ApplicationStatusService
 {
-    // Allowed moves. Anything not listed is rejected. Withdrawn and selected/rejected have no moves.
+    // Allowed moves. Anything not listed is rejected.
     private const TRANSITIONS = [
         'applied' => ['shortlisted', 'rejected', 'withdrawn'],
         'shortlisted' => ['interview', 'rejected'],
         'interview' => ['selected', 'rejected'],
+        'selected' => ['offered'],
+        'offered' => ['accepted', 'declined', 'expired'],
     ];
+
+    // Moves only the candidate can make.
+    private const CANDIDATE_MOVES = ['withdrawn', 'accepted', 'declined'];
+
+    // Offer moves can only come from the offer flow, never from the recruiter's status dropdown.
+    private const OFFER_MOVES = ['offered', 'accepted', 'declined', 'expired'];
 
     public static function nextStatuses(string $from): array
     {
         return self::TRANSITIONS[$from] ?? [];
     }
 
-    public function transition(Application $application, string $to, User $actor): void
+    /** $actor is null only for the system (automatic offer expiry). */
+    public function transition(Application $application, string $to, ?User $actor = null, bool $viaOffer = false): void
     {
-        // Only the candidate can withdraw. Only a recruiter can make any other move.
-        if ($to === 'withdrawn' && ! $actor->isCandidate()) {
-            throw ValidationException::withMessages(['status' => 'Only the candidate can withdraw an application.']);
+        if (in_array($to, self::OFFER_MOVES, true) && ! $viaOffer) {
+            throw ValidationException::withMessages(['status' => 'Offer statuses are set through the offer flow.']);
         }
 
-        if ($to !== 'withdrawn' && ! $actor->isRecruiter()) {
+        if ($to === 'expired') {
+            if ($actor !== null) {
+                throw ValidationException::withMessages(['status' => 'Offers expire automatically.']);
+            }
+        } elseif (in_array($to, self::CANDIDATE_MOVES, true)) {
+            if ($actor === null || ! $actor->isCandidate()) {
+                throw ValidationException::withMessages(['status' => 'Only the candidate can make this change.']);
+            }
+        } elseif ($actor === null || ! $actor->isRecruiter()) {
             throw ValidationException::withMessages(['status' => 'Only a recruiter can change this status.']);
         }
 
@@ -52,7 +68,7 @@ class ApplicationStatusService
                 'application_id' => $locked->id,
                 'from_status' => $from,
                 'to_status' => $to,
-                'changed_by' => $actor->id,
+                'changed_by' => $actor?->id,
             ]);
 
             AuditLog::record('application.status_changed', $locked, [
@@ -63,8 +79,8 @@ class ApplicationStatusService
 
         $application->refresh();
 
-        // Tell the candidate only when a recruiter moves the application forward.
-        if ($actor->isRecruiter()) {
+        // Tell the candidate when a recruiter moves the application. Offer emails are sent by OfferService.
+        if ($actor?->isRecruiter() && ! $viaOffer) {
             $application->candidateProfile->user->notify(new ApplicationStatusChanged($application, $to));
         }
     }

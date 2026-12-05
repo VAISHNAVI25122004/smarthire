@@ -48,6 +48,40 @@
                             @endforeach
                         </div>
                     @endif
+
+                    @if ($application->offer)
+                        <div class="mt-3 border-t pt-3 text-sm">
+                            <p class="font-medium mb-1">Offer</p>
+                            <p>
+                                {{ $application->offer->package }}
+                                @if ($application->offer->joining_date) · Joining {{ $application->offer->joining_date->format('d M Y') }} @endif
+                                @if ($application->offer->status === 'pending')
+                                    · Respond by {{ $application->offer->expires_at->format('d M Y, H:i') }}
+                                @endif
+                            </p>
+
+                            @if ($application->offer->status === 'pending' && $application->offer->expires_at->isFuture())
+                                <div class="mt-2 flex gap-3">
+                                    <form method="POST" action="{{ route('candidate.applications.offer.respond', $application) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="response" value="accepted">
+                                        <button class="px-3 py-1 bg-gray-800 text-white rounded-md text-sm">Accept</button>
+                                    </form>
+
+                                    <form method="POST" action="{{ route('candidate.applications.offer.respond', $application) }}"
+                                          onsubmit="return confirm('Decline this offer? This cannot be undone.');">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="response" value="declined">
+                                        <button class="px-3 py-1 border border-gray-300 rounded-md text-sm">Decline</button>
+                                    </form>
+                                </div>
+                            @else
+                                <p class="capitalize text-gray-600">Offer {{ $application->offer->status }}</p>
+                            @endif
+                        </div>
+                    @endif
                 </div>
             @empty
                 <p class="text-gray-700">You have not applied to any jobs yet. <a class="underline" href="{{ route('jobs.index') }}">Browse jobs</a>.</p>

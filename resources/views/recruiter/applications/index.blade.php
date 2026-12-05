@@ -28,9 +28,10 @@
                     <tbody>
                         @forelse ($applications as $application)
                             @php
-                                $next = array_values(array_diff(
+                                // Offer statuses are set by the offer form below, not this dropdown.
+                                $next = array_values(array_intersect(
                                     \App\Services\ApplicationStatusService::nextStatuses($application->status),
-                                    ['withdrawn']
+                                    ['shortlisted', 'interview', 'selected', 'rejected']
                                 ));
                             @endphp
                             <tr class="border-t align-top">
@@ -177,6 +178,28 @@
                                                 <p class="text-gray-500">Rounds can be scheduled once the candidate is shortlisted.</p>
                                             @endif
                                         </div>
+                                    </div>
+
+                                    <div class="mt-6 border-t pt-4">
+                                        <h4 class="font-semibold mb-2">Offer</h4>
+                                        @if ($application->offer)
+                                            <p class="text-sm">
+                                                {{ $application->offer->package }}
+                                                @if ($application->offer->joining_date) · Joining {{ $application->offer->joining_date->format('d M Y') }} @endif
+                                                · Expires {{ $application->offer->expires_at->format('d M Y, H:i') }}
+                                                · <span class="capitalize">{{ $application->offer->status }}</span>
+                                            </p>
+                                        @elseif ($application->status === 'selected')
+                                            <form method="POST" action="{{ route('recruiter.applications.offer.store', $application) }}" class="grid gap-2 md:grid-cols-4">
+                                                @csrf
+                                                <input name="package" placeholder="Package, e.g. 6.5 LPA" required class="border-gray-300 rounded-md text-sm">
+                                                <input type="date" name="joining_date" class="border-gray-300 rounded-md text-sm">
+                                                <input type="datetime-local" name="expires_at" required class="border-gray-300 rounded-md text-sm">
+                                                <button class="px-3 py-1 bg-gray-800 text-white rounded-md text-sm justify-self-start">Release offer</button>
+                                            </form>
+                                        @else
+                                            <p class="text-gray-500 text-sm">Offers can be released once the candidate is selected.</p>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
