@@ -16,6 +16,7 @@
     } elseif ($user->isPlacementOfficer()) {
         $navLinks[] = ['label' => 'Verification', 'href' => route('officer.verifications.index'), 'active' => request()->is('officer/verifications*')];
         $navLinks[] = ['label' => 'Announcements', 'href' => route('officer.announcements.index'), 'active' => request()->is('officer/announcements*')];
+        $navLinks[] = ['label' => 'Reports', 'href' => route('officer.reports.index'), 'active' => request()->is('officer/reports*')];
     }
 @endphp
 

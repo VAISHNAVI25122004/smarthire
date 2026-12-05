@@ -22,6 +22,7 @@ use App\Http\Controllers\Officer\AnnouncementController as OfficerAnnouncementCo
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Candidate\OfferController as CandidateOfferController;
 use App\Http\Controllers\Recruiter\OfferController as RecruiterOfferController;
+use App\Http\Controllers\Officer\ReportController as OfficerReportController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -106,6 +107,9 @@ Route::middleware(['auth', 'role:candidate'])
         Route::get('/announcements', [OfficerAnnouncementController::class, 'index'])->name('announcements.index');
         Route::post('/announcements', [OfficerAnnouncementController::class, 'store'])->name('announcements.store');
         Route::delete('/announcements/{announcement}', [OfficerAnnouncementController::class, 'destroy'])->name('announcements.destroy');
+        Route::get('/reports', [OfficerReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/applicants.csv', [OfficerReportController::class, 'applicants'])->name('reports.applicants');
+        Route::get('/reports/placements.csv', [OfficerReportController::class, 'placements'])->name('reports.placements');
     });
 
 // Shared by admin, recruiter (with an application to the candidate), and the candidate.
