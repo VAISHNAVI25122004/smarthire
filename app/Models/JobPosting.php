@@ -77,44 +77,55 @@ class JobPosting extends Model
     }
 
     /**
-     * Returns the reason a candidate is not eligible for this drive, or null if they are eligible.
-     * A null rule means that rule does not apply.
+     * Every reason a candidate is not eligible for this drive. Empty when they are eligible.
+     *
+     * @return list<string>
      */
-    public function eligibilityProblem(CandidateProfile $profile): ?string
+    public function eligibilityProblems(CandidateProfile $profile): array
     {
+        $problems = [];
+
         if ($this->eligible_batch_year !== null
             && (int) $profile->graduation_year !== (int) $this->eligible_batch_year) {
-            return "This drive is only open to the {$this->eligible_batch_year} batch.";
+            $problems[] = "This drive is only open to the {$this->eligible_batch_year} batch.";
         }
 
         $branches = $this->allowedBranches();
         if ($branches !== [] && ! collect($branches)->contains(
             fn (string $branch) => strcasecmp((string) $profile->branch, $branch) === 0
         )) {
-            return 'This drive is only open to ' . implode(', ', $branches) . ' students.';
+            $problems[] = 'This drive is only open to ' . implode(', ', $branches) . ' students.';
         }
 
         if ($this->min_cgpa !== null
             && ($profile->cgpa === null || (float) $profile->cgpa < (float) $this->min_cgpa)) {
-            return "This drive requires a minimum CGPA of {$this->min_cgpa}.";
+            $problems[] = "This drive requires a minimum CGPA of {$this->min_cgpa}.";
         }
 
         if ($this->min_twelfth_percentage !== null
             && ($profile->twelfth_percentage === null
                 || (float) $profile->twelfth_percentage < (float) $this->min_twelfth_percentage)) {
-            return "This drive requires at least {$this->min_twelfth_percentage}% in 12th standard.";
+            $problems[] = "This drive requires at least {$this->min_twelfth_percentage}% in 12th standard.";
         }
 
         if ($this->max_backlogs !== null && (int) $profile->backlogs > $this->max_backlogs) {
-            return "This drive allows at most {$this->max_backlogs} active backlog(s).";
+            $problems[] = "This drive allows at most {$this->max_backlogs} active backlog(s).";
         }
 
         if ($this->max_academic_gap_years !== null
             && (int) $profile->academic_gap_years > $this->max_academic_gap_years) {
-            return "This drive allows an academic gap of at most {$this->max_academic_gap_years} year(s).";
+            $problems[] = "This drive allows an academic gap of at most {$this->max_academic_gap_years} year(s).";
         }
 
-        return null;
+        return $problems;
+    }
+
+    /**
+     * The first reason a candidate is not eligible, or null when they are eligible.
+     */
+    public function eligibilityProblem(CandidateProfile $profile): ?string
+    {
+        return $this->eligibilityProblems($profile)[0] ?? null;
     }
 
     /**

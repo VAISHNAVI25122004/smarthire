@@ -8,7 +8,8 @@
         $alreadyApplied = $existing !== null;
         $withdrawn = $existing?->status === 'withdrawn';
         $deadlinePassed = $jobPosting->application_deadline?->isPast() ?? false;
-        $eligibilityProblem = $profile ? $jobPosting->eligibilityProblem($profile) : null;
+        $eligibilityProblems = $profile ? $jobPosting->eligibilityProblems($profile) : [];
+        $eligibilityProblem = $eligibilityProblems[0] ?? null;
         $canApply = $candidate && $jobPosting->status === 'published' && (! $alreadyApplied || $withdrawn) && ! $deadlinePassed && $eligibilityProblem === null;
         $branchList = $jobPosting->allowedBranches();
         $hasRules = $jobPosting->eligible_batch_year
@@ -77,8 +78,15 @@
                     @csrf
                     <button type="submit" class="btn-primary w-full">Apply now</button>
                 </form>
-            @elseif ($candidate && $jobPosting->status === 'published' && $eligibilityProblem)
-                <div class="flash-error">{{ $eligibilityProblem }}</div>
+            @elseif ($candidate && $jobPosting->status === 'published' && $eligibilityProblems !== [])
+                <div class="flash-error">
+                    <p class="font-semibold">You are not eligible for this drive:</p>
+                    <ul class="list-disc ml-5 mt-1">
+                        @foreach ($eligibilityProblems as $problem)
+                            <li>{{ $problem }}</li>
+                        @endforeach
+                    </ul>
+                </div>
             @endif
         @endguest
     </div>

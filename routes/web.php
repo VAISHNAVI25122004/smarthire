@@ -104,6 +104,7 @@ Route::middleware(['auth', 'role:candidate'])
     ->name('officer.')
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'placementOfficer'])->name('dashboard');
+                Route::get('/intelligence', [\App\Http\Controllers\Officer\IntelligenceController::class, 'index'])->name('intelligence');
         Route::get('/verifications', [OfficerVerificationController::class, 'index'])->name('verifications.index');
         Route::patch('/verifications/{profile}', [OfficerVerificationController::class, 'verify'])->name('verifications.verify');
         Route::delete('/verifications/{profile}', [OfficerVerificationController::class, 'unverify'])->name('verifications.unverify');
