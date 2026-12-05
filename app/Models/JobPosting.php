@@ -33,6 +33,24 @@ class JobPosting extends Model
         ];
     }
 
+        protected static function booted(): void
+    {
+        static::created(function (JobPosting $jobPosting) {
+            $jobPosting->createDefaultStages();
+        });
+    }
+
+    public function createDefaultStages(): void
+    {
+        if ($this->stages()->exists()) {
+            return;
+        }
+
+        foreach (['Under review', 'Shortlisted', 'Assessment', 'Interview', 'Selected'] as $index => $name) {
+            $this->stages()->create(['name' => $name, 'position' => $index + 1]);
+        }
+    }
+
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
@@ -46,6 +64,11 @@ class JobPosting extends Model
     public function applications(): HasMany
     {
         return $this->hasMany(Application::class);
+    }
+
+    public function stages(): HasMany
+    {
+        return $this->hasMany(RecruitmentStage::class)->orderBy('position');
     }
 
     public function scopePublished(Builder $query): Builder

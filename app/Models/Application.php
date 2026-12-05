@@ -27,6 +27,11 @@ class Application extends Model
         return $this->belongsTo(JobPosting::class);
     }
 
+    public function recruitmentStage(): BelongsTo
+    {
+        return $this->belongsTo(RecruitmentStage::class);
+    }
+
     public function candidateProfile(): BelongsTo
     {
         return $this->belongsTo(CandidateProfile::class);

@@ -26,6 +26,8 @@ use App\Http\Controllers\Officer\ReportController as OfficerReportController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Middleware\EnsureTwoFactor;
 use App\Http\Controllers\SessionController;
+use App\Http\Controllers\Recruiter\RecruitmentStageController;
+
 
 Route::get('/', function () {
     return view('welcome');
@@ -70,6 +72,11 @@ Route::middleware(['auth', 'role:recruiter', EnsureTwoFactor::class])
         Route::patch('/job-postings/{jobPosting}', [RecruiterJobPostingController::class, 'update'])->name('job-postings.update');
         Route::patch('/job-postings/{jobPosting}/publish', [RecruiterJobPostingController::class, 'publish'])->name('job-postings.publish');
         Route::patch('/job-postings/{jobPosting}/close', [RecruiterJobPostingController::class, 'close'])->name('job-postings.close');
+
+        Route::get('job-postings/{jobPosting}/stages', [RecruitmentStageController::class, 'index'])->name('job-postings.stages');
+        Route::post('job-postings/{jobPosting}/stages', [RecruitmentStageController::class, 'store'])->name('job-postings.stages.store');
+        Route::patch('stages/{stage}', [RecruitmentStageController::class, 'update'])->name('stages.update');
+        Route::delete('stages/{stage}', [RecruitmentStageController::class, 'destroy'])->name('stages.destroy');
 
         Route::get('/job-postings/{jobPosting}/applications', [RecruiterApplicationController::class, 'index'])->name('job-postings.applications');
         Route::patch('/applications/{application}/status', [RecruiterApplicationController::class, 'updateStatus'])->name('applications.update-status');
