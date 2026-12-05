@@ -24,6 +24,9 @@
                                 {{ $application->jobPosting->company->name }} · Applied {{ $application->applied_at->format('d M Y') }}
                             </p>
                             <p class="text-sm capitalize">Status: {{ $application->status }}</p>
+                            @if ($application->recruitmentStage && $application->status !== 'withdrawn')
+                                <p class="text-sm">Current stage: {{ $application->recruitmentStage->name }}</p>
+                            @endif
                         </div>
 
                         @if ($application->status === 'applied')
