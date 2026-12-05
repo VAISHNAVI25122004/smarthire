@@ -23,6 +23,8 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Candidate\OfferController as CandidateOfferController;
 use App\Http\Controllers\Recruiter\OfferController as RecruiterOfferController;
 use App\Http\Controllers\Officer\ReportController as OfficerReportController;
+use App\Http\Controllers\TwoFactorController;
+use App\Http\Middleware\EnsureTwoFactor;
 
 Route::get('/', function () {
     return view('welcome');
@@ -37,7 +39,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 });
 
-Route::middleware(['auth', 'role:admin'])
+Route::middleware(['auth', 'role:admin', EnsureTwoFactor::class])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
@@ -49,7 +51,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/audit-log', [AdminAuditLogController::class, 'index'])->name('audit-log.index');
     });
 
-Route::middleware(['auth', 'role:recruiter'])
+Route::middleware(['auth', 'role:recruiter', EnsureTwoFactor::class])
     ->prefix('recruiter')
     ->name('recruiter.')
     ->group(function () {
@@ -122,6 +124,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/two-factor/setup', [TwoFactorController::class, 'setup'])->name('two-factor.setup');
+    Route::post('/two-factor/confirm', [TwoFactorController::class, 'confirm'])->name('two-factor.confirm')->middleware('throttle:5,1');
+    Route::get('/two-factor/recovery-codes', [TwoFactorController::class, 'recoveryCodes'])->name('two-factor.recovery-codes');
+    Route::get('/two-factor/challenge', [TwoFactorController::class, 'challenge'])->name('two-factor.challenge');
+    Route::post('/two-factor/verify', [TwoFactorController::class, 'verify'])->name('two-factor.verify')->middleware('throttle:5,1');
 });
 
 require __DIR__.'/auth.php';
