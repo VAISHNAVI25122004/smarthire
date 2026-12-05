@@ -102,6 +102,32 @@
                                                         · <span class="capitalize">{{ $interview->status }}</span>
                                                     </div>
 
+                                                    @if ($interview->status === 'scheduled')
+                                                        <div class="mt-2 flex flex-wrap items-start gap-6">
+                                                            <details class="text-xs">
+                                                                <summary class="cursor-pointer underline">Reschedule</summary>
+                                                                <form method="POST" action="{{ route('recruiter.interviews.reschedule', $interview) }}" class="mt-2 grid gap-2">
+                                                                    @csrf
+                                                                    @method('PATCH')
+                                                                    <input type="datetime-local" name="scheduled_at" required class="border-gray-300 rounded-md text-sm">
+                                                                    <select name="mode" class="border-gray-300 rounded-md text-sm">
+                                                                        <option value="online" @selected($interview->mode === 'online')>Online</option>
+                                                                        <option value="onsite" @selected($interview->mode === 'onsite')>Onsite</option>
+                                                                    </select>
+                                                                    <input name="location" value="{{ $interview->location }}" placeholder="Link or room (optional)" class="border-gray-300 rounded-md text-sm">
+                                                                    <button class="px-3 py-1 bg-gray-800 text-white rounded-md text-sm justify-self-start">Save new time</button>
+                                                                </form>
+                                                            </details>
+
+                                                            <form method="POST" action="{{ route('recruiter.interviews.cancel', $interview) }}"
+                                                                  onsubmit="return confirm('Cancel this interview? The candidate will be notified.');">
+                                                                @csrf
+                                                                @method('PATCH')
+                                                                <button class="text-xs underline text-red-700">Cancel interview</button>
+                                                            </form>
+                                                        </div>
+                                                    @endif
+
                                                     @forelse ($interview->scorecards as $card)
                                                         <div class="text-xs text-gray-700 mt-1">
                                                             {{ $card->user->name }}: {{ $card->rating }}/5, {{ str_replace('_', ' ', $card->recommendation) }}
