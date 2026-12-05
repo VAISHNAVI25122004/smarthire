@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\Interview;
 use App\Models\InterviewScorecard;
 use App\Models\User;
+use App\Notifications\InterviewNotification;
 use Illuminate\Validation\ValidationException;
 
 class InterviewService
@@ -42,6 +43,43 @@ class InterviewService
             $this->statuses->transition($application, 'interview', $actor);
         }
 
+        $this->notifyCandidate($interview, 'scheduled');
+
+        return $interview;
+    }
+
+    public function reschedule(Interview $interview, array $data, User $actor): Interview
+    {
+        $this->ensureSameCompany($interview->application->jobPosting->company_id, $actor);
+        $this->ensureScheduled($interview);
+
+        $interview->forceFill([
+            'scheduled_at' => $data['scheduled_at'],
+            'mode' => $data['mode'],
+            'location' => $data['location'] ?? null,
+            'reminded_at' => null, // The candidate gets a fresh reminder for the new time.
+        ])->save();
+
+        AuditLog::record('interview.rescheduled', $interview, [
+            'scheduled_at' => $interview->scheduled_at->toIso8601String(),
+        ]);
+
+        $this->notifyCandidate($interview, 'rescheduled');
+
+        return $interview;
+    }
+
+    public function cancel(Interview $interview, User $actor): Interview
+    {
+        $this->ensureSameCompany($interview->application->jobPosting->company_id, $actor);
+        $this->ensureScheduled($interview);
+
+        $interview->update(['status' => 'cancelled']);
+
+        AuditLog::record('interview.cancelled', $interview, []);
+
+        $this->notifyCandidate($interview, 'cancelled');
+
         return $interview;
     }
 
@@ -66,6 +104,16 @@ class InterviewService
         ]);
 
         return $card;
+    }
+
+    private function notifyCandidate(Interview $interview, string $action): void
+    {
+        $interview->application->candidateProfile->user->notify(new InterviewNotification($interview, $action));
+    }
+
+    private function ensureScheduled(Interview $interview): void
+    {
+        abort_unless($interview->status === 'scheduled', 422, 'Only scheduled interviews can be changed.');
     }
 
     private function ensureSameCompany(int $jobCompanyId, User $actor): void

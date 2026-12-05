@@ -69,6 +69,8 @@ Route::middleware(['auth', 'role:recruiter'])
         Route::patch('/applications/{application}/status', [RecruiterApplicationController::class, 'updateStatus'])->name('applications.update-status');
         Route::post('/applications/{application}/interviews', [RecruiterInterviewController::class, 'store'])->name('applications.interviews.store');
         Route::post('/interviews/{interview}/scorecard', [RecruiterInterviewController::class, 'scorecard'])->name('interviews.scorecard');
+        Route::patch('/interviews/{interview}/reschedule', [RecruiterInterviewController::class, 'reschedule'])->name('interviews.reschedule');
+        Route::patch('/interviews/{interview}/cancel', [RecruiterInterviewController::class, 'cancel'])->name('interviews.cancel');
     });
 
 Route::middleware(['auth', 'role:candidate'])
