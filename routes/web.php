@@ -25,6 +25,7 @@ use App\Http\Controllers\Recruiter\OfferController as RecruiterOfferController;
 use App\Http\Controllers\Officer\ReportController as OfficerReportController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Middleware\EnsureTwoFactor;
+use App\Http\Controllers\SessionController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -132,6 +133,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/two-factor/recovery-codes', [TwoFactorController::class, 'recoveryCodes'])->name('two-factor.recovery-codes');
     Route::get('/two-factor/challenge', [TwoFactorController::class, 'challenge'])->name('two-factor.challenge');
     Route::post('/two-factor/verify', [TwoFactorController::class, 'verify'])->name('two-factor.verify')->middleware('throttle:5,1');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/account/sessions', [SessionController::class, 'index'])->name('sessions.index');
+    Route::post('/account/sessions/logout-others', [SessionController::class, 'logoutOthers'])->name('sessions.logout-others');
+    Route::delete('/account/sessions/{id}', [SessionController::class, 'destroy'])->name('sessions.destroy');
 });
 
 require __DIR__.'/auth.php';
