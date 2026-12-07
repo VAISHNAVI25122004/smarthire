@@ -146,6 +146,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::post('/data-requests', [\App\Http\Controllers\DataRequestController::class, 'store'])->name('data-requests.store');
+    Route::post('/support-tickets', [\App\Http\Controllers\SupportTicketController::class, 'store'])->name('support-tickets.store');
 });
 
 Route::middleware('auth')->group(function () {
