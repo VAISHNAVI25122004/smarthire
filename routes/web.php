@@ -29,6 +29,9 @@ use App\Http\Controllers\SessionController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Middleware\EnsureTwoFactor;
 use Illuminate\Support\Facades\Route;
+use App\Http\Requests\Company\CompanyDocumentRequest;   // Recruiter controller
+use Illuminate\Http\Request;                            // Admin controller
+use Illuminate\Support\Facades\Storage;                 // both controllers
 
 Route::get('/', function () {
     return view('welcome');
@@ -53,6 +56,8 @@ Route::middleware(['auth', 'verified', 'role:admin', EnsureTwoFactor::class])
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
         Route::patch('/users/{user}', [AdminUserController::class, 'updateStatus'])->name('users.update-status');
         Route::get('/audit-log', [AdminAuditLogController::class, 'index'])->name('audit-log.index');
+
+        Route::get('companies/{company}/document', [AdminCompanyController::class, 'downloadDocument'])->name('companies.document');
     });
 
 Route::middleware(['auth', 'verified', 'role:recruiter', EnsureTwoFactor::class])
@@ -87,6 +92,8 @@ Route::middleware(['auth', 'verified', 'role:recruiter', EnsureTwoFactor::class]
         Route::patch('/interviews/{interview}/cancel', [RecruiterInterviewController::class, 'cancel'])->name('interviews.cancel');
         Route::post('/applications/{application}/offer', [RecruiterOfferController::class, 'store'])->name('applications.offer.store');
         Route::patch('applications/{application}/stage', [ApplicationStageController::class, 'move'])->name('applications.move-stage');
+
+        Route::post('company/document', [RecruiterCompanyController::class, 'uploadDocument'])->name('company.document');
     });
 
 Route::middleware(['auth', 'verified', 'role:candidate'])

@@ -7,6 +7,8 @@ use App\Models\Company;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Storage;
+use App\Models\AuditLog;
 
 class CompanyController extends Controller
 {
@@ -47,5 +49,24 @@ class CompanyController extends Controller
         ]);
 
         return back()->with('success', "{$company->name} is now {$data['status']}.");
+    }
+
+    public function downloadDocument(Request $request, Company $company)
+    {
+        abort_unless($request->user()->isAdmin(), 403);
+        abort_unless(
+            $company->verification_document_path
+                && Storage::disk('local')->exists($company->verification_document_path),
+            404
+        );
+
+        AuditLog::record('company.document.downloaded', $company, [
+            'company_name' => $company->name,
+        ]);
+
+        return Storage::disk('local')->download(
+            $company->verification_document_path,
+            'verification-company-'.$company->id.'.pdf'
+        );
     }
 }
