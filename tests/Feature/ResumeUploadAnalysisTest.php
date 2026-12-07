@@ -23,7 +23,7 @@ class ResumeUploadAnalysisTest extends TestCase
 
         $this->actingAs($profile->user)
             ->post('/candidate/resumes', [
-                'resume' => UploadedFile::fake()->create('cv.pdf', 20, 'application/pdf'),
+                'resume' => UploadedFile::fake()->createWithContent('cv.pdf', "%PDF-1.4\n1 0 obj\n<< >>\nendobj\n%%EOF"),
             ])
             ->assertRedirect();
 
