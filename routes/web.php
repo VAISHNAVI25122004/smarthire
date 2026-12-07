@@ -58,6 +58,9 @@ Route::middleware(['auth', 'verified', 'role:admin', EnsureTwoFactor::class])
         Route::get('/audit-log', [AdminAuditLogController::class, 'index'])->name('audit-log.index');
 
         Route::get('companies/{company}/document', [AdminCompanyController::class, 'downloadDocument'])->name('companies.document');
+        Route::get('/data-requests', [\App\Http\Controllers\Admin\DataRequestController::class, 'index'])->name('data-requests.index');
+        Route::patch('/data-requests/{dataRequest}', [\App\Http\Controllers\Admin\DataRequestController::class, 'update'])->name('data-requests.update');
+
     });
 
 Route::middleware(['auth', 'verified', 'role:recruiter', EnsureTwoFactor::class])
@@ -142,6 +145,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::post('/data-requests', [\App\Http\Controllers\DataRequestController::class, 'store'])->name('data-requests.store');
 });
 
 Route::middleware('auth')->group(function () {
