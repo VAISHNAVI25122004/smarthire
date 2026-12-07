@@ -12,6 +12,7 @@ class OfferController extends Controller
 {
     public function store(Request $request, Application $application, OfferService $offers): RedirectResponse
     {
+        abort_unless($request->user()->can('manage', $application), 403);
         $data = $request->validate([
             'package' => ['required', 'string', 'max:100'],
             'joining_date' => ['nullable', 'date', 'after:today'],

@@ -22,6 +22,7 @@ class InterviewController extends Controller
 
     public function scorecard(ScorecardRequest $request, Interview $interview, InterviewService $service): RedirectResponse
     {
+        abort_unless($request->user()->can('manage', $interview), 403);
         $service->addScorecard($interview, $request->validated(), $request->user());
 
         return back()->with('success', 'Scorecard saved.');
@@ -29,6 +30,7 @@ class InterviewController extends Controller
 
     public function reschedule(Request $request, Interview $interview, InterviewService $service): RedirectResponse
     {
+        abort_unless($request->user()->can('manage', $interview), 403);
         $data = $request->validate([
             'scheduled_at' => ['required', 'date', 'after:now'],
             'mode' => ['required', 'in:online,onsite'],
@@ -42,6 +44,7 @@ class InterviewController extends Controller
 
     public function cancel(Request $request, Interview $interview, InterviewService $service): RedirectResponse
     {
+        abort_unless($request->user()->can('manage', $interview), 403);
         $service->cancel($interview, $request->user());
 
         return back()->with('success', 'Interview cancelled.');
