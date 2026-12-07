@@ -15,6 +15,7 @@
         $navLinks[] = ['label' => 'Companies', 'href' => url('/admin/companies'), 'active' => request()->is('admin/companies*')];
         $navLinks[] = ['label' => 'Users', 'href' => url('/admin/users'), 'active' => request()->is('admin/users*')];
         $navLinks[] = ['label' => 'Data requests', 'href' => url('/admin/data-requests'), 'active' => request()->is('admin/data-requests*')];
+        $navLinks[] = ['label' => 'Support tickets', 'href' => url('/admin/support-tickets'), 'active' => request()->is('admin/support-tickets*')];
         $navLinks[] = ['label' => 'Audit log', 'href' => url('/admin/audit-log'), 'active' => request()->is('admin/audit-log*')];
     } elseif ($user->isPlacementOfficer()) {
         $navLinks[] = ['label' => 'Verification', 'href' => route('officer.verifications.index'), 'active' => request()->is('officer/verifications*')];

@@ -61,6 +61,9 @@ Route::middleware(['auth', 'verified', 'role:admin', EnsureTwoFactor::class])
         Route::get('/data-requests', [\App\Http\Controllers\Admin\DataRequestController::class, 'index'])->name('data-requests.index');
         Route::patch('/data-requests/{dataRequest}', [\App\Http\Controllers\Admin\DataRequestController::class, 'update'])->name('data-requests.update');
 
+        Route::get('/support-tickets', [\App\Http\Controllers\Admin\SupportTicketController::class, 'index'])->name('support-tickets.index');
+        Route::patch('/support-tickets/{supportTicket}', [\App\Http\Controllers\Admin\SupportTicketController::class, 'reply'])->name('support-tickets.reply');
+
     });
 
 Route::middleware(['auth', 'verified', 'role:recruiter', EnsureTwoFactor::class])
