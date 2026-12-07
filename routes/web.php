@@ -43,7 +43,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 });
 
-Route::middleware(['auth', 'role:admin', EnsureTwoFactor::class])
+Route::middleware(['auth', 'verified', 'role:admin', EnsureTwoFactor::class])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
@@ -55,7 +55,7 @@ Route::middleware(['auth', 'role:admin', EnsureTwoFactor::class])
         Route::get('/audit-log', [AdminAuditLogController::class, 'index'])->name('audit-log.index');
     });
 
-Route::middleware(['auth', 'role:recruiter', EnsureTwoFactor::class])
+Route::middleware(['auth', 'verified', 'role:recruiter', EnsureTwoFactor::class])
     ->prefix('recruiter')
     ->name('recruiter.')
     ->group(function () {
@@ -89,7 +89,7 @@ Route::middleware(['auth', 'role:recruiter', EnsureTwoFactor::class])
         Route::patch('applications/{application}/stage', [ApplicationStageController::class, 'move'])->name('applications.move-stage');
     });
 
-Route::middleware(['auth', 'role:candidate'])
+Route::middleware(['auth', 'verified', 'role:candidate'])
     ->prefix('candidate')
     ->name('candidate.')
     ->group(function () {
@@ -108,7 +108,7 @@ Route::middleware(['auth', 'role:candidate'])
         Route::patch('/applications/{application}/offer', [CandidateOfferController::class, 'respond'])->name('applications.offer.respond');
     });
 
-Route::middleware(['auth', 'role:placement_officer'])
+Route::middleware(['auth', 'verified', 'role:placement_officer'])
     ->prefix('officer')
     ->name('officer.')
     ->group(function () {
