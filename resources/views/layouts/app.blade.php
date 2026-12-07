@@ -11,6 +11,17 @@
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
+        <!-- Apply the saved theme before the page paints -->
+        <script>
+            (function () {
+                try {
+                    if (localStorage.getItem('theme') === 'dark') {
+                        document.documentElement.classList.add('dark');
+                    }
+                } catch (e) {}
+            })();
+        </script>
+
         <!-- Accessibility: visible keyboard focus -->
         <style>
             a:focus-visible,
@@ -22,6 +33,32 @@
                 outline: 3px solid #1d4ed8;
                 outline-offset: 2px;
             }
+
+            /* Dark theme: overrides the light Tailwind colours used across the app. */
+            .dark body { background-color: #0f172a; color: #e5e7eb; }
+            .dark .bg-white { background-color: #1f2937 !important; }
+            .dark .bg-gray-50 { background-color: #374151 !important; }
+            .dark .bg-gray-100 { background-color: #111827 !important; }
+            .dark .bg-green-100 { background-color: #14532d !important; color: #dcfce7 !important; }
+            .dark .bg-red-100 { background-color: #7f1d1d !important; color: #fee2e2 !important; }
+            .dark .text-gray-800,
+            .dark .text-gray-900,
+            .dark .text-gray-700 { color: #e5e7eb !important; }
+            .dark .text-gray-600,
+            .dark .text-gray-500 { color: #9ca3af !important; }
+            .dark .text-green-800,
+            .dark .text-green-700 { color: #bbf7d0 !important; }
+            .dark .text-red-700,
+            .dark .text-red-800 { color: #fecaca !important; }
+            .dark .border-gray-200,
+            .dark .border-gray-300,
+            .dark .border-t { border-color: #4b5563 !important; }
+            .dark input,
+            .dark select,
+            .dark textarea { background-color: #111827; color: #e5e7eb; border-color: #4b5563; }
+            .dark a { color: #93c5fd; }
+            .dark .shadow,
+            .dark .shadow-sm { box-shadow: none; }
         </style>
 
         <!-- Scripts -->
@@ -50,5 +87,30 @@
                 {{ $slot }}
             </main>
         </div>
+
+        <button type="button" id="theme-toggle" aria-label="Switch between light and dark mode"
+                class="fixed bottom-4 right-4 z-50 px-3 py-2 rounded-md bg-gray-800 text-white text-sm shadow">
+            Dark mode
+        </button>
+
+        <script>
+            (function () {
+                var button = document.getElementById('theme-toggle');
+
+                function label() {
+                    button.textContent = document.documentElement.classList.contains('dark') ? 'Light mode' : 'Dark mode';
+                }
+
+                button.addEventListener('click', function () {
+                    var isDark = document.documentElement.classList.toggle('dark');
+                    try {
+                        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+                    } catch (e) {}
+                    label();
+                });
+
+                label();
+            })();
+        </script>
     </body>
 </html>

@@ -55,6 +55,36 @@ class ApplicationController extends Controller
         return back()->with('success', 'Status updated.');
     }
 
+    public function bulkUpdate(Request $request, JobPosting $jobPosting, ApplicationStatusService $statuses): RedirectResponse
+    {
+        abort_unless($jobPosting->company_id === $this->company($request)->id, 403);
+
+        $data = $request->validate([
+            'application_ids' => ['required', 'array', 'min:1'],
+            'application_ids.*' => ['integer'],
+            'status' => ['required', 'in:shortlisted,rejected'],
+        ]);
+
+        $applications = $jobPosting->applications()
+            ->whereIn('id', $data['application_ids'])
+            ->get();
+
+        $updated = 0;
+        $skipped = 0;
+
+        foreach ($applications as $application) {
+            try {
+                $statuses->transition($application, $data['status'], $request->user());
+                $updated++;
+            } catch (\Throwable $e) {
+                // The status change is not allowed from this applicant's current status.
+                $skipped++;
+            }
+        }
+
+        return back()->with('success', "{$updated} updated, {$skipped} skipped.");
+    }
+
     private function company(Request $request): Company
     {
         $user = $request->user();

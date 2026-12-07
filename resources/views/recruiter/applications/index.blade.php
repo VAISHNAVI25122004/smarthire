@@ -37,7 +37,7 @@
                 <div>
                     <label for="filter-branch" class="block text-xs text-gray-600">Branch</label>
                     <input id="filter-branch" type="text" name="branch" value="{{ $filters['branch'] ?? '' }}"
-                           placeholder="e.g. CSE" class="border-gray-300 rounded-md text-sm">
+                           placeholder="e.g. Information Technology" class="border-gray-300 rounded-md text-sm">
                 </div>
 
                 <div class="flex gap-2">
@@ -46,10 +46,27 @@
                 </div>
             </form>
 
+            <form id="bulk-update" method="POST" action="{{ route('recruiter.job-postings.applications.bulk', $jobPosting) }}"
+                  class="bg-white shadow sm:rounded-lg p-4 flex flex-wrap gap-3 items-end text-sm">
+                @csrf
+                <div>
+                    <label for="bulk-status" class="block text-xs text-gray-600">Bulk action on ticked applicants</label>
+                    <select id="bulk-status" name="status" required class="border-gray-300 rounded-md text-sm">
+                        <option value="shortlisted">Shortlist</option>
+                        <option value="rejected">Reject</option>
+                    </select>
+                </div>
+                <button class="px-3 py-1 bg-gray-800 text-white rounded-md text-sm">Apply to ticked</button>
+                <p class="text-xs text-gray-500">Applicants whose current status doesn't allow this change are skipped.</p>
+            </form>
+
             <div class="bg-white shadow sm:rounded-lg overflow-x-auto">
                 <table class="min-w-full text-sm">
                     <thead class="bg-gray-50 text-left">
                         <tr>
+                            <th class="p-3">
+                                <input type="checkbox" id="select-all" aria-label="Select all applicants" class="rounded">
+                            </th>
                             <th class="p-3">Candidate</th>
                             <th class="p-3">Headline</th>
                             <th class="p-3">Skills (self-declared)</th>
@@ -70,6 +87,11 @@
                                 ));
                             @endphp
                             <tr class="border-t align-top">
+                                <td class="p-3">
+                                    <input type="checkbox" name="application_ids[]" value="{{ $application->id }}" form="bulk-update"
+                                           class="bulk-check rounded"
+                                           aria-label="Select {{ $application->candidateProfile->user->name }}">
+                                </td>
                                 <td class="p-3">{{ $application->candidateProfile->user->name }}</td>
                                 <td class="p-3">{{ $application->candidateProfile->headline ?? '—' }}</td>
                                 <td class="p-3">{{ $application->candidateProfile->skills ?? '—' }}</td>
@@ -140,7 +162,7 @@
                             </tr>
 
                             <tr class="bg-gray-50">
-                                <td colspan="8" class="p-4">
+                                <td colspan="9" class="p-4">
                                     <div class="grid gap-6 md:grid-cols-2">
                                         <div>
                                             <h4 class="font-semibold mb-2">Interview rounds</h4>
@@ -255,7 +277,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td class="p-3" colspan="8">
+                                <td class="p-3" colspan="9">
                                     {{ collect($filters)->filter()->isEmpty() ? 'No applications yet.' : 'No applications match these filters.' }}
                                 </td>
                             </tr>
@@ -267,4 +289,12 @@
             <div>{{ $applications->links() }}</div>
         </div>
     </div>
+
+    <script>
+        document.getElementById('select-all')?.addEventListener('change', function () {
+            document.querySelectorAll('.bulk-check').forEach(function (box) {
+                box.checked = this.checked;
+            }, this);
+        });
+    </script>
 </x-app-layout>
