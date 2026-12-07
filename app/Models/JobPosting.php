@@ -33,7 +33,7 @@ class JobPosting extends Model
         ];
     }
 
-        protected static function booted(): void
+    protected static function booted(): void
     {
         static::created(function (JobPosting $jobPosting) {
             $jobPosting->createDefaultStages();
@@ -117,7 +117,7 @@ class JobPosting extends Model
         if ($branches !== [] && ! collect($branches)->contains(
             fn (string $branch) => strcasecmp((string) $profile->branch, $branch) === 0
         )) {
-            $problems[] = 'This drive is only open to ' . implode(', ', $branches) . ' students.';
+            $problems[] = 'This drive is only open to '.implode(', ', $branches).' students.';
         }
 
         if ($this->min_cgpa !== null

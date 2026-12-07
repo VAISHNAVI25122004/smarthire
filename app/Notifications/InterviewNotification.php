@@ -41,7 +41,7 @@ class InterviewNotification extends Notification implements ShouldQueue
         $location = $this->interview->location ? " · {$this->interview->location}" : '';
 
         return (new MailMessage)
-            ->subject('Interview update: ' . $this->interview->application->jobPosting->title)
+            ->subject('Interview update: '.$this->interview->application->jobPosting->title)
             ->greeting("Hello {$notifiable->name},")
             ->line($this->headline())
             ->line("Mode: {$mode}{$location}")

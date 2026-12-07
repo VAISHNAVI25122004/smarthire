@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Company;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -13,7 +14,7 @@ class AccessRulesTest extends TestCase
     private function userWithRole(string $role, bool $active = true): User
     {
         $companyId = $role === 'recruiter'
-            ? \App\Models\Company::factory()->create()->id
+            ? Company::factory()->create()->id
             : null;
 
         return User::factory()->create([

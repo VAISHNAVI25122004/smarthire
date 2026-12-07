@@ -21,7 +21,7 @@ class TwoFactorTest extends TestCase
         // phpunit.xml turns enforcement off for other tests. These tests turn it back on.
         config(['security.two_factor_enforced' => true]);
 
-        $this->secret = (new Google2FA())->generateSecretKey();
+        $this->secret = (new Google2FA)->generateSecretKey();
     }
 
     private function recruiter(bool $withTwoFactor = false): User
@@ -41,7 +41,7 @@ class TwoFactorTest extends TestCase
 
     private function currentCode(): string
     {
-        return (new Google2FA())->getCurrentOtp($this->secret);
+        return (new Google2FA)->getCurrentOtp($this->secret);
     }
 
     public function test_recruiter_without_two_factor_is_sent_to_setup(): void

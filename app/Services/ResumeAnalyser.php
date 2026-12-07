@@ -8,7 +8,7 @@ class ResumeAnalyser
 {
     public function extractText(string $absolutePath): string
     {
-        $text = (new Parser())->parseFile($absolutePath)->getText();
+        $text = (new Parser)->parseFile($absolutePath)->getText();
 
         return trim(preg_replace('/[ \t]+/', ' ', $text) ?? '');
     }

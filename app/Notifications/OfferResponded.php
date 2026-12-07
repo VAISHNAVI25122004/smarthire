@@ -37,7 +37,7 @@ class OfferResponded extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Offer response: ' . $this->offer->application->jobPosting->title)
+            ->subject('Offer response: '.$this->offer->application->jobPosting->title)
             ->greeting("Hello {$notifiable->name},")
             ->line($this->headline())
             ->action('View applicants', $this->url());

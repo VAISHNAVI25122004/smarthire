@@ -1,34 +1,34 @@
 <?php
 
-use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
 use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
+use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Candidate\AnnouncementController as CandidateAnnouncementController;
 use App\Http\Controllers\Candidate\ApplicationController as CandidateApplicationController;
 use App\Http\Controllers\Candidate\CandidateProfileController;
+use App\Http\Controllers\Candidate\OfferController as CandidateOfferController;
 use App\Http\Controllers\Candidate\ResumeController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JobListingController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Officer\AcademicVerificationController as OfficerVerificationController;
+use App\Http\Controllers\Officer\AnnouncementController as OfficerAnnouncementController;
+use App\Http\Controllers\Officer\IntelligenceController;
+use App\Http\Controllers\Officer\ReportController as OfficerReportController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\Recruiter\ApplicationController as RecruiterApplicationController;
 use App\Http\Controllers\Recruiter\AnalyticsController as RecruiterAnalyticsController;
+use App\Http\Controllers\Recruiter\ApplicationController as RecruiterApplicationController;
+use App\Http\Controllers\Recruiter\ApplicationStageController;
 use App\Http\Controllers\Recruiter\CompanyController as RecruiterCompanyController;
 use App\Http\Controllers\Recruiter\InterviewController as RecruiterInterviewController;
 use App\Http\Controllers\Recruiter\JobPostingController as RecruiterJobPostingController;
-use App\Http\Controllers\ResumeDownloadController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Candidate\AnnouncementController as CandidateAnnouncementController;
-use App\Http\Controllers\Officer\AcademicVerificationController as OfficerVerificationController;
-use App\Http\Controllers\Officer\AnnouncementController as OfficerAnnouncementController;
-use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\Candidate\OfferController as CandidateOfferController;
 use App\Http\Controllers\Recruiter\OfferController as RecruiterOfferController;
-use App\Http\Controllers\Officer\ReportController as OfficerReportController;
+use App\Http\Controllers\Recruiter\RecruitmentStageController;
+use App\Http\Controllers\ResumeDownloadController;
+use App\Http\Controllers\SessionController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Middleware\EnsureTwoFactor;
-use App\Http\Controllers\SessionController;
-use App\Http\Controllers\Recruiter\RecruitmentStageController;
-use App\Http\Controllers\Recruiter\ApplicationStageController;
-
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
@@ -108,12 +108,12 @@ Route::middleware(['auth', 'role:candidate'])
         Route::patch('/applications/{application}/offer', [CandidateOfferController::class, 'respond'])->name('applications.offer.respond');
     });
 
-    Route::middleware(['auth', 'role:placement_officer'])
+Route::middleware(['auth', 'role:placement_officer'])
     ->prefix('officer')
     ->name('officer.')
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'placementOfficer'])->name('dashboard');
-                Route::get('/intelligence', [\App\Http\Controllers\Officer\IntelligenceController::class, 'index'])->name('intelligence');
+        Route::get('/intelligence', [IntelligenceController::class, 'index'])->name('intelligence');
         Route::get('/verifications', [OfficerVerificationController::class, 'index'])->name('verifications.index');
         Route::patch('/verifications/{profile}', [OfficerVerificationController::class, 'verify'])->name('verifications.verify');
         Route::delete('/verifications/{profile}', [OfficerVerificationController::class, 'unverify'])->name('verifications.unverify');

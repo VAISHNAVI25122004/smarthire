@@ -21,6 +21,6 @@ class ApplicationStageController extends Controller
 
         $service->move($application, $stage, $request->user());
 
-        return back()->with('success', 'Candidate moved to ' . $stage->name . '.');
+        return back()->with('success', 'Candidate moved to '.$stage->name.'.');
     }
 }

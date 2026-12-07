@@ -30,7 +30,7 @@ class OfferReleased extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Offer for ' . $this->offer->application->jobPosting->title)
+            ->subject('Offer for '.$this->offer->application->jobPosting->title)
             ->greeting("Hello {$notifiable->name},")
             ->line($this->headline())
             ->line("Package: {$this->offer->package}")

@@ -26,7 +26,7 @@ class TwoFactorController extends Controller
             return redirect()->route('dashboard');
         }
 
-        $google2fa = new Google2FA();
+        $google2fa = new Google2FA;
 
         // The secret lives in the session until the first correct code confirms it.
         $secret = $request->session()->get('two_factor_setup_secret') ?? $google2fa->generateSecretKey();
@@ -46,14 +46,14 @@ class TwoFactorController extends Controller
 
         $secret = $request->session()->get('two_factor_setup_secret');
 
-        if (! $secret || ! (new Google2FA())->verifyKey($secret, $data['code'])) {
+        if (! $secret || ! (new Google2FA)->verifyKey($secret, $data['code'])) {
             throw ValidationException::withMessages([
                 'code' => 'That code is not correct. Use the code currently shown in your app.',
             ]);
         }
 
         $plainCodes = collect(range(1, 10))
-            ->map(fn () => Str::upper(Str::random(4)) . '-' . Str::upper(Str::random(4)))
+            ->map(fn () => Str::upper(Str::random(4)).'-'.Str::upper(Str::random(4)))
             ->all();
 
         $user = $request->user();
@@ -105,7 +105,7 @@ class TwoFactorController extends Controller
         $ok = false;
 
         if (! empty($data['code'])) {
-            $ok = (new Google2FA())->verifyKey($user->two_factor_secret, $data['code']);
+            $ok = (new Google2FA)->verifyKey($user->two_factor_secret, $data['code']);
         } elseif (! empty($data['recovery_code'])) {
             $ok = $this->useRecoveryCode($user, $data['recovery_code']);
         }
@@ -146,7 +146,7 @@ class TwoFactorController extends Controller
 
     private function qrSvg(string $url): string
     {
-        $renderer = new ImageRenderer(new RendererStyle(220), new SvgImageBackEnd());
+        $renderer = new ImageRenderer(new RendererStyle(220), new SvgImageBackEnd);
 
         return (new Writer($renderer))->writeString($url);
     }

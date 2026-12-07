@@ -49,7 +49,7 @@ class ReportController extends Controller
                 $application->applied_at->format('Y-m-d H:i'),
             ]);
 
-        return $this->csv('applicants-' . now()->format('Y-m-d') . '.csv', $headers, $rows);
+        return $this->csv('applicants-'.now()->format('Y-m-d').'.csv', $headers, $rows);
     }
 
     public function placements(): StreamedResponse
@@ -72,7 +72,7 @@ class ReportController extends Controller
                 return array_merge([$job->title, $job->company->name, $job->status], $perStatus);
             });
 
-        return $this->csv('placements-' . now()->format('Y-m-d') . '.csv', $headers, $rows);
+        return $this->csv('placements-'.now()->format('Y-m-d').'.csv', $headers, $rows);
     }
 
     private function csv(string $filename, array $headers, iterable $rows): StreamedResponse
@@ -93,7 +93,7 @@ class ReportController extends Controller
     private function safe(mixed $value): mixed
     {
         if (is_string($value) && $value !== '' && in_array($value[0], ['=', '+', '-', '@'], true)) {
-            return "'" . $value;
+            return "'".$value;
         }
 
         return $value;

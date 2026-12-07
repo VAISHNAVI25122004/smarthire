@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Str;
 
 class SessionController extends Controller
 {
@@ -19,8 +19,8 @@ class SessionController extends Controller
             ->map(fn ($row) => (object) [
                 'id' => $row->id,
                 'ip' => $row->ip_address,
-                'agent' => \Illuminate\Support\Str::limit($row->user_agent ?? 'Unknown device', 80),
-                'last_activity' => \Carbon\Carbon::createFromTimestamp($row->last_activity),
+                'agent' => Str::limit($row->user_agent ?? 'Unknown device', 80),
+                'last_activity' => Carbon::createFromTimestamp($row->last_activity),
                 'current' => $row->id === $request->session()->getId(),
             ]);
 
