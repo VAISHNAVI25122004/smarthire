@@ -12,6 +12,40 @@
                 <div class="p-3 bg-red-100 text-red-800 rounded">{{ $errors->first() }}</div>
             @endif
 
+            <form method="GET" action="{{ route('recruiter.job-postings.applications', $jobPosting) }}"
+                  class="bg-white shadow sm:rounded-lg p-4 flex flex-wrap gap-3 items-end text-sm">
+                <div>
+                    <label for="filter-status" class="block text-xs text-gray-600">Status</label>
+                    <select id="filter-status" name="status" class="border-gray-300 rounded-md text-sm">
+                        <option value="">All</option>
+                        @foreach (['applied', 'shortlisted', 'interview', 'selected', 'offered', 'accepted', 'declined', 'expired', 'rejected', 'withdrawn'] as $option)
+                            <option value="{{ $option }}" @selected(($filters['status'] ?? null) === $option)>{{ ucfirst($option) }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label for="filter-stage" class="block text-xs text-gray-600">Stage</label>
+                    <select id="filter-stage" name="stage" class="border-gray-300 rounded-md text-sm">
+                        <option value="">All</option>
+                        @foreach ($jobPosting->stages as $stage)
+                            <option value="{{ $stage->id }}" @selected((int) ($filters['stage'] ?? 0) === $stage->id)>{{ $stage->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label for="filter-branch" class="block text-xs text-gray-600">Branch</label>
+                    <input id="filter-branch" type="text" name="branch" value="{{ $filters['branch'] ?? '' }}"
+                           placeholder="e.g. CSE" class="border-gray-300 rounded-md text-sm">
+                </div>
+
+                <div class="flex gap-2">
+                    <button class="px-3 py-1 bg-gray-800 text-white rounded-md text-sm">Filter</button>
+                    <a href="{{ route('recruiter.job-postings.applications', $jobPosting) }}" class="px-3 py-1 underline text-sm self-center">Clear</a>
+                </div>
+            </form>
+
             <div class="bg-white shadow sm:rounded-lg overflow-x-auto">
                 <table class="min-w-full text-sm">
                     <thead class="bg-gray-50 text-left">
@@ -71,7 +105,7 @@
                                         —
                                     @endif
                                 </td>
-                                                                <td class="p-3">
+                                <td class="p-3">
                                     <div class="text-sm mb-1">{{ $application->recruitmentStage?->name ?? 'Not staged' }}</div>
                                     @if (in_array($application->status, ['applied', 'shortlisted', 'interview', 'selected'], true))
                                         <form method="POST" action="{{ route('recruiter.applications.move-stage', $application) }}" class="flex gap-2">
@@ -106,7 +140,7 @@
                             </tr>
 
                             <tr class="bg-gray-50">
-                                <td colspan="7" class="p-4">
+                                <td colspan="8" class="p-4">
                                     <div class="grid gap-6 md:grid-cols-2">
                                         <div>
                                             <h4 class="font-semibold mb-2">Interview rounds</h4>
@@ -220,11 +254,17 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td class="p-3" colspan="7">No applications yet.</td></tr>
+                            <tr>
+                                <td class="p-3" colspan="8">
+                                    {{ collect($filters)->filter()->isEmpty() ? 'No applications yet.' : 'No applications match these filters.' }}
+                                </td>
+                            </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
+
+            <div>{{ $applications->links() }}</div>
         </div>
     </div>
 </x-app-layout>

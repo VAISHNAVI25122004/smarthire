@@ -17,12 +17,28 @@ class ApplicationController extends Controller
     {
         abort_unless($jobPosting->company_id === $this->company($request)->id, 403);
 
+        $filters = $request->validate([
+            'status' => ['nullable', 'in:applied,shortlisted,interview,selected,offered,accepted,declined,expired,rejected,withdrawn'],
+            'stage' => ['nullable', 'integer'],
+            'branch' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $applications = $jobPosting->applications()
+            ->with('candidateProfile.user', 'resume', 'interviews.scorecards.user', 'recruitmentStage')
+            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+            ->when($filters['stage'] ?? null, fn ($query, $stage) => $query->where('recruitment_stage_id', $stage))
+            ->when($filters['branch'] ?? null, fn ($query, $branch) => $query->whereHas(
+                'candidateProfile',
+                fn ($profile) => $profile->where('branch', $branch)
+            ))
+            ->latest('applied_at')
+            ->paginate(15)
+            ->withQueryString();
+
         return view('recruiter.applications.index', [
             'jobPosting' => $jobPosting,
-            'applications' => $jobPosting->applications()
-                ->with('candidateProfile.user', 'resume', 'interviews.scorecards.user')
-                ->latest('applied_at')
-                ->get(),
+            'applications' => $applications,
+            'filters' => $filters,
         ]);
     }
 
