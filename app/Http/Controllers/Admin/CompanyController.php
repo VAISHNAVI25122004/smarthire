@@ -29,16 +29,22 @@ class CompanyController extends Controller
         ]);
     }
 
-    public function updateStatus(Request $request, Company $company): RedirectResponse
-    {
+    public function updateStatus(Request $request, Company $company)
+   {
         abort_unless($request->user()->isAdmin(), 403);
 
         $data = $request->validate([
             'status' => ['required', 'in:pending,approved,rejected'],
-        ]);
+            'rejection_reason' => ['required_if:status,rejected', 'nullable', 'string', 'max:1000'],
+      ]);
 
-        // Admins can move a company to any status, including reversing an earlier decision.
-        $company->update(['status' => $data['status']]);
+        $company->update([
+            'status' => $data['status'],
+            'reviewed_by' => $request->user()->id,
+            'reviewed_at' => now(),
+            'verified_until' => $data['status'] === 'approved' ? now()->addYear() : $company->verified_until,
+            'rejection_reason' => $data['status'] === 'rejected' ? $data['rejection_reason'] : null,
+        ]);
 
         return back()->with('success', "{$company->name} is now {$data['status']}.");
     }
