@@ -8,6 +8,7 @@
     @php
         $branches = config('campus.branches');
         $selectedBranches = old('eligible_branches', $jobPosting ? $jobPosting->allowedBranches() : []);
+        $requiredSkillsText = old('required_skills', $jobPosting?->required_skills ? implode(', ', $jobPosting->required_skills) : '');
     @endphp
 
     <div class="py-12">
@@ -93,7 +94,43 @@
                                       :value="old('max_academic_gap_years', $jobPosting?->max_academic_gap_years)" placeholder="e.g. 1" />
                         <x-input-error :messages="$errors->get('max_academic_gap_years')" class="mt-2" />
                     </div>
+
+                    <div class="mt-4">
+                        <x-input-label for="min_experience_years" :value="__('Minimum experience (years)')" />
+                        <x-text-input id="min_experience_years" name="min_experience_years" type="number" step="0.5" min="0" max="99.9" class="block mt-1 w-full"
+                                      :value="old('min_experience_years', $jobPosting?->min_experience_years)" placeholder="e.g. 0 for freshers, 2 for 2 years" />
+                        <x-input-error :messages="$errors->get('min_experience_years')" class="mt-2" />
+                    </div>
                 </fieldset>
+
+                <div class="mt-6">
+                    <x-input-label for="required_skills" :value="__('Required skills (comma separated, optional)')" />
+                    <x-text-input id="required_skills" name="required_skills" class="block mt-1 w-full"
+                                  :value="$requiredSkillsText" placeholder="e.g. PHP, Laravel, MySQL" />
+                    <p class="text-xs text-gray-500 mt-1">Used to show how well each applicant's skills match this job.</p>
+                    <x-input-error :messages="$errors->get('required_skills')" class="mt-2" />
+                </div>
+
+                <div class="mt-4">
+                    <x-input-label for="package_lpa" :value="__('Package (LPA, optional)')" />
+                    <x-text-input id="package_lpa" name="package_lpa" type="number" step="0.01" min="0" max="9999.99" class="block mt-1 w-full"
+                                  :value="old('package_lpa', $jobPosting?->package_lpa)" placeholder="e.g. 6.5" />
+                    <x-input-error :messages="$errors->get('package_lpa')" class="mt-2" />
+                </div>
+
+                <div class="mt-4">
+                    <x-input-label for="selection_process" :value="__('Selection process (optional)')" />
+                    <textarea id="selection_process" name="selection_process" rows="4" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm"
+                              placeholder="One step per line, e.g. Online test, Technical interview, HR round">{{ old('selection_process', $jobPosting?->selection_process) }}</textarea>
+                    <x-input-error :messages="$errors->get('selection_process')" class="mt-2" />
+                </div>
+
+                <div class="mt-4">
+                    <x-input-label for="benefits" :value="__('Benefits (optional)')" />
+                    <textarea id="benefits" name="benefits" rows="4" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm"
+                              placeholder="One per line, e.g. Health insurance, Paid leave, Sick leave">{{ old('benefits', $jobPosting?->benefits) }}</textarea>
+                    <x-input-error :messages="$errors->get('benefits')" class="mt-2" />
+                </div>
 
                 <div class="mt-4">
                     <x-input-label for="description" :value="__('Description')" />

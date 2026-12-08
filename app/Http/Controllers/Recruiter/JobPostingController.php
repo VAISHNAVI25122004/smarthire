@@ -53,7 +53,7 @@ class JobPostingController extends Controller
 
         $company = $this->company($request);
 
-        $company->jobPostings()->create($request->validated() + [
+        $company->jobPostings()->create($this->jobData($request) + [
             'created_by' => $request->user()->id,
             'status' => 'draft',
         ]);
@@ -78,7 +78,7 @@ class JobPostingController extends Controller
         $this->authorizeJob($request, $jobPosting);
         $this->abortIfClosed($jobPosting);
 
-        $jobPosting->update($request->validated());
+        $jobPosting->update($this->jobData($request));
 
         return redirect()->route('recruiter.job-postings.index')
             ->with('success', 'Job updated.');
@@ -104,6 +104,34 @@ class JobPostingController extends Controller
         $this->statuses->transition($jobPosting, 'closed', $request->user());
 
         return back()->with('success', 'Job closed.');
+    }
+
+    /**
+     * The validated job details, with the text fields cleaned up.
+     */
+    private function jobData(Request $request): array
+    {
+        $skills = collect(explode(',', (string) $request->input('required_skills', '')))
+            ->map(fn (string $skill) => trim($skill))
+            ->filter(fn (string $skill) => $skill !== '')
+            ->map(fn (string $skill) => mb_substr($skill, 0, 100))
+            ->unique(fn (string $skill) => mb_strtolower($skill))
+            ->take(30)
+            ->values()
+            ->all();
+
+        $lpa = $request->input('package_lpa');
+        $experience = $request->input('min_experience_years');
+        $selection = trim((string) $request->input('selection_process', ''));
+        $benefits = trim((string) $request->input('benefits', ''));
+
+        return $request->validated() + [
+            'required_skills' => $skills !== [] ? $skills : null,
+            'package_lpa' => is_numeric($lpa) ? round(max(0, min((float) $lpa, 9999.99)), 2) : null,
+            'min_experience_years' => is_numeric($experience) ? round(max(0, min((float) $experience, 99.9)), 1) : null,
+            'selection_process' => $selection !== '' ? mb_substr($selection, 0, 5000) : null,
+            'benefits' => $benefits !== '' ? mb_substr($benefits, 0, 5000) : null,
+        ];
     }
 
     /** The recruiter's own company. Aborts with 403 for anyone else. */

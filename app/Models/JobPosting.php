@@ -16,7 +16,8 @@ class JobPosting extends Model
         'company_id', 'created_by', 'title', 'description',
         'location', 'employment_type', 'status', 'published_at',
         'eligible_batch_year', 'min_cgpa', 'eligible_branch', 'application_deadline',
-        'eligible_branches', 'max_backlogs', 'min_twelfth_percentage', 'max_academic_gap_years',
+        'eligible_branches', 'max_backlogs', 'min_twelfth_percentage', 'max_academic_gap_years', 
+        'required_skills', 'package_lpa', 'selection_process', 'benefits',  'min_experience_years',
     ];
 
     protected function casts(): array
@@ -30,6 +31,9 @@ class JobPosting extends Model
             'max_backlogs' => 'integer',
             'min_twelfth_percentage' => 'decimal:2',
             'max_academic_gap_years' => 'integer',
+            'required_skills' => 'array',
+            'package_lpa' => 'decimal:2',
+            'min_experience_years' => 'decimal:1',
         ];
     }
 
@@ -138,6 +142,11 @@ class JobPosting extends Model
         if ($this->max_academic_gap_years !== null
             && (int) $profile->academic_gap_years > $this->max_academic_gap_years) {
             $problems[] = "This drive allows an academic gap of at most {$this->max_academic_gap_years} year(s).";
+        }
+        if ($this->min_experience_years !== null
+            && ($profile->experience_years === null
+                || (float) $profile->experience_years < (float) $this->min_experience_years)) {
+            $problems[] = "This drive requires at least {$this->min_experience_years} year(s) of experience.";
         }
 
         return $problems;

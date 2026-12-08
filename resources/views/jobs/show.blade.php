@@ -17,7 +17,8 @@
             || $jobPosting->min_cgpa !== null
             || $jobPosting->min_twelfth_percentage !== null
             || $jobPosting->max_backlogs !== null
-            || $jobPosting->max_academic_gap_years !== null;
+            || $jobPosting->max_academic_gap_years !== null
+            || $jobPosting->min_experience_years !== null;
     @endphp
 
     <h2 class="page-title">{{ $jobPosting->title }}</h2>
@@ -59,11 +60,47 @@
                 @if ($jobPosting->max_academic_gap_years !== null)
                     <li>Academic gap allowed: up to {{ $jobPosting->max_academic_gap_years }} year(s)</li>
                 @endif
+                @if ($jobPosting->min_experience_years !== null)
+                    <li>Experience: at least {{ $jobPosting->min_experience_years }} year(s)</li>
+                @endif
             </ul>
         </div>
     @endif
 
-    <div class="whitespace-pre-line text-sm leading-relaxed text-gray-700">{{ $jobPosting->description }}</div>
+    <div class="mt-4 space-y-4 text-sm">
+        @if ($jobPosting->package_lpa !== null)
+            <div>
+                <p class="font-semibold">Package</p>
+                <p class="text-gray-700">{{ $jobPosting->package_lpa }} LPA</p>
+            </div>
+        @endif
+
+        @if ($jobPosting->required_skills)
+            <div>
+                <p class="font-semibold">Skills required</p>
+                <p class="text-gray-700">{{ implode(', ', $jobPosting->required_skills) }}</p>
+            </div>
+        @endif
+
+        @if ($jobPosting->selection_process)
+            <div>
+                <p class="font-semibold">Selection process</p>
+                <div class="whitespace-pre-line text-gray-700">{{ $jobPosting->selection_process }}</div>
+            </div>
+        @endif
+
+        @if ($jobPosting->benefits)
+            <div>
+                <p class="font-semibold">Benefits</p>
+                <div class="whitespace-pre-line text-gray-700">{{ $jobPosting->benefits }}</div>
+            </div>
+        @endif
+    </div>
+
+    <div class="mt-6">
+        <p class="font-semibold text-sm">About the role</p>
+        <div class="whitespace-pre-line text-sm leading-relaxed text-gray-700 mt-1">{{ $jobPosting->description }}</div>
+    </div>
 
     <div class="mt-6">
         @guest
