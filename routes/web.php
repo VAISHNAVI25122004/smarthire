@@ -98,6 +98,7 @@ Route::middleware(['auth', 'verified', 'role:recruiter', EnsureTwoFactor::class]
         Route::patch('/interviews/{interview}/cancel', [RecruiterInterviewController::class, 'cancel'])->name('interviews.cancel');
         Route::post('/applications/{application}/offer', [RecruiterOfferController::class, 'store'])->name('applications.offer.store');
         Route::patch('applications/{application}/stage', [ApplicationStageController::class, 'move'])->name('applications.move-stage');
+        Route::post('/resumes/{resume}/skills', [\App\Http\Controllers\Recruiter\SkillCorrectionController::class, 'store'])->name('resumes.skills.store');
 
         Route::post('company/document', [RecruiterCompanyController::class, 'uploadDocument'])->name('company.document');
         Route::post('/job-postings/{jobPosting}/applications/bulk', [\App\Http\Controllers\Recruiter\ApplicationController::class, 'bulkUpdate'])->name('job-postings.applications.bulk');
@@ -114,6 +115,7 @@ Route::middleware(['auth', 'verified', 'role:candidate'])
 
         Route::get('/resumes', [ResumeController::class, 'index'])->name('resumes.index');
         Route::post('/resumes', [ResumeController::class, 'store'])->name('resumes.store')->middleware('throttle:10,1');
+        Route::post('/resumes/{resume}/skills', [\App\Http\Controllers\Candidate\SkillCorrectionController::class, 'store'])->name('resumes.skills.store');
 
         Route::get('/applications', [CandidateApplicationController::class, 'index'])->name('applications.index');
         Route::get('/announcements', [CandidateAnnouncementController::class, 'index'])->name('announcements.index');

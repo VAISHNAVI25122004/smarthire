@@ -28,32 +28,17 @@
             <div class="bg-white p-6 shadow sm:rounded-lg">
                 <h3 class="font-semibold text-gray-800">Skills detected in your current resume</h3>
                 <p class="text-sm text-gray-500 mt-1">
-                    These are found automatically from your resume text. Recruiters see the same list.
+                    These are found automatically from your resume text. You can remove a skill that isn't yours, or add one that was missed. Recruiters see your changes.
                 </p>
 
                 <div class="mt-4 text-sm">
                     @if (! $current)
                         <p class="text-gray-500">Upload a resume to see detected skills.</p>
-                    @elseif ($current->analysed_at === null)
-                        <p class="text-gray-500">Analysis is still running. Refresh this page in a moment.</p>
-                    @elseif (empty($current->analysis['skills']))
-                        <p class="text-gray-500">No listed skills were found in your resume text.</p>
                     @else
-                        <ul class="space-y-3">
-                            @foreach ($current->analysis['skills'] as $item)
-                                <li>
-                                    <span class="font-medium">{{ $item['skill'] }}</span>
-                                    <details class="text-xs text-gray-500">
-                                        <summary class="cursor-pointer">Evidence</summary>
-                                        <ul class="list-disc ml-4">
-                                            @foreach ($item['evidence'] as $line)
-                                                <li>{{ $line }}</li>
-                                            @endforeach
-                                        </ul>
-                                    </details>
-                                </li>
-                            @endforeach
-                        </ul>
+                        @include('skills.partials.corrections', [
+                            'resume' => $current,
+                            'storeRoute' => route('candidate.resumes.skills.store', $current),
+                        ])
                     @endif
                 </div>
             </div>

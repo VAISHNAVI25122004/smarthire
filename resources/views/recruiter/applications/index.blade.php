@@ -98,26 +98,11 @@
                                 <td class="p-3">
                                     @if (! $application->resume)
                                         —
-                                    @elseif ($application->resume->analysed_at === null)
-                                        <span class="text-gray-500">Not analysed yet</span>
-                                    @elseif (empty($application->resume->analysis['skills']))
-                                        <span class="text-gray-500">No listed skills found in resume text</span>
                                     @else
-                                        <ul class="space-y-2">
-                                            @foreach ($application->resume->analysis['skills'] as $item)
-                                                <li>
-                                                    <span class="font-medium">{{ $item['skill'] }}</span>
-                                                    <details class="text-xs text-gray-500">
-                                                        <summary class="cursor-pointer">Evidence</summary>
-                                                        <ul class="list-disc ml-4">
-                                                            @foreach ($item['evidence'] as $line)
-                                                                <li>{{ $line }}</li>
-                                                            @endforeach
-                                                        </ul>
-                                                    </details>
-                                                </li>
-                                            @endforeach
-                                        </ul>
+                                        @include('skills.partials.corrections', [
+                                            'resume' => $application->resume,
+                                            'storeRoute' => route('recruiter.resumes.skills.store', $application->resume),
+                                        ])
                                     @endif
                                 </td>
                                 <td class="p-3">
