@@ -75,6 +75,11 @@ class JobPosting extends Model
         return $this->hasMany(RecruitmentStage::class)->orderBy('position');
     }
 
+    public function screeningQuestions(): HasMany
+    {
+        return $this->hasMany(ScreeningQuestion::class)->orderBy('position')->orderBy('id');
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', 'published');

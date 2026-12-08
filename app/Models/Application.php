@@ -11,7 +11,7 @@ class Application extends Model
 {
     protected $fillable = [
         'job_posting_id', 'candidate_profile_id', 'resume_id', 'status', 'applied_at',
-        'eligibility_snapshot',
+        'eligibility_snapshot', 'screening_answers',
     ];
 
     protected function casts(): array
@@ -19,6 +19,7 @@ class Application extends Model
         return [
             'applied_at' => 'datetime',
             'eligibility_snapshot' => 'array',
+            'screening_answers' => 'array',
         ];
     }
 

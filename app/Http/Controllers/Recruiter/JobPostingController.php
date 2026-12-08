@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\JobPostingRequest;
 use App\Models\Company;
 use App\Models\JobPosting;
+use App\Models\ScreeningQuestion;
 use App\Services\JobPostingStatusService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -53,10 +54,12 @@ class JobPostingController extends Controller
 
         $company = $this->company($request);
 
-        $company->jobPostings()->create($this->jobData($request) + [
+        $jobPosting = $company->jobPostings()->create($this->jobData($request) + [
             'created_by' => $request->user()->id,
             'status' => 'draft',
         ]);
+
+        $this->syncQuestions($jobPosting, $request);
 
         return redirect()->route('recruiter.job-postings.index')
             ->with('success', 'Job saved as a draft.');
@@ -79,6 +82,7 @@ class JobPostingController extends Controller
         $this->abortIfClosed($jobPosting);
 
         $jobPosting->update($this->jobData($request));
+        $this->syncQuestions($jobPosting, $request);
 
         return redirect()->route('recruiter.job-postings.index')
             ->with('success', 'Job updated.');
@@ -132,6 +136,49 @@ class JobPostingController extends Controller
             'selection_process' => $selection !== '' ? mb_substr($selection, 0, 5000) : null,
             'benefits' => $benefits !== '' ? mb_substr($benefits, 0, 5000) : null,
         ];
+    }
+
+    /**
+     * Replaces the job's screening questions with the rows from the form.
+     * Blank rows are skipped. At most 10 questions are kept.
+     */
+    private function syncQuestions(JobPosting $jobPosting, Request $request): void
+    {
+        $rows = collect($request->input('questions', []))
+            ->filter(fn ($row) => is_array($row) && trim((string) ($row['text'] ?? '')) !== '')
+            ->take(10)
+            ->values();
+
+        $jobPosting->screeningQuestions()->delete();
+
+        foreach ($rows as $index => $row) {
+            $type = array_key_exists($row['type'] ?? '', ScreeningQuestion::TYPES) ? $row['type'] : 'yes_no';
+
+            $options = $type === 'choice'
+                ? collect(explode(',', (string) ($row['options'] ?? '')))
+                    ->map(fn (string $option) => trim($option))
+                    ->filter(fn (string $option) => $option !== '')
+                    ->map(fn (string $option) => mb_substr($option, 0, 100))
+                    ->unique(fn (string $option) => mb_strtolower($option))
+                    ->take(20)
+                    ->values()
+                    ->all()
+                : null;
+
+            // A dropdown with no options can't be answered, so it becomes a short answer.
+            if ($type === 'choice' && $options === []) {
+                $type = 'text';
+                $options = null;
+            }
+
+            $jobPosting->screeningQuestions()->create([
+                'question' => mb_substr(trim($row['text']), 0, 300),
+                'type' => $type,
+                'options' => $options,
+                'is_required' => ! empty($row['required']),
+                'position' => $index + 1,
+            ]);
+        }
     }
 
     /** The recruiter's own company. Aborts with 403 for anyone else. */

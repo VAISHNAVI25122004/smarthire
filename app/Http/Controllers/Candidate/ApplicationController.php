@@ -57,6 +57,13 @@ class ApplicationController extends Controller
             return back()->with('error', 'Upload a resume before applying.');
         }
 
+        // The recruiter's screening questions must be answered before applying.
+        $screening = $this->collectAnswers($request, $jobPosting);
+
+        if ($screening['errors'] !== []) {
+            return back()->withInput()->with('error', implode(' ', $screening['errors']));
+        }
+
         $existing = $profile->applications()->where('job_posting_id', $jobPosting->id)->first();
 
         // Only one active application per drive. A withdrawn one can be reactivated.
@@ -66,9 +73,10 @@ class ApplicationController extends Controller
 
         // Record exactly what the candidate and the drive looked like at this moment.
         $snapshot = $jobPosting->eligibilitySnapshot($profile);
+        $answers = $screening['answers'];
 
         try {
-            $application = DB::transaction(function () use ($profile, $jobPosting, $resume, $existing, $request, $snapshot) {
+            $application = DB::transaction(function () use ($profile, $jobPosting, $resume, $existing, $request, $snapshot, $answers) {
                 if ($existing) {
                     $from = $existing->status;
 
@@ -77,6 +85,7 @@ class ApplicationController extends Controller
                         'resume_id' => $resume->id,
                         'applied_at' => now(),
                         'eligibility_snapshot' => $snapshot,
+                        'screening_answers' => $answers,
                     ]);
 
                     ApplicationStatusHistory::create([
@@ -99,6 +108,7 @@ class ApplicationController extends Controller
                     'status' => 'applied',
                     'applied_at' => now(),
                     'eligibility_snapshot' => $snapshot,
+                    'screening_answers' => $answers,
                 ]);
 
                 AuditLog::record('application.applied', $created, [
@@ -128,5 +138,53 @@ class ApplicationController extends Controller
         $statuses->transition($application, 'withdrawn', $request->user());
 
         return back()->with('success', 'Application withdrawn.');
+    }
+
+        /**
+     * Checks the candidate's answers to the drive's screening questions.
+     * Returns the list of problems and, when there are none, the answers to save.
+     *
+     * @return array{errors: list<string>, answers: array<int, array{question: string, type: string, answer: string}>}
+     */
+    private function collectAnswers(Request $request, JobPosting $jobPosting): array
+    {
+        $input = $request->input('answers', []);
+        $input = is_array($input) ? $input : [];
+
+        $errors = [];
+        $answers = [];
+
+        foreach ($jobPosting->screeningQuestions as $question) {
+            $raw = trim((string) ($input[$question->id] ?? ''));
+
+            if ($raw === '') {
+                if ($question->is_required) {
+                    $errors[] = "Please answer: {$question->question}";
+                }
+
+                continue;
+            }
+
+            $valid = match ($question->type) {
+                'yes_no' => in_array(strtolower($raw), ['yes', 'no'], true),
+                'number' => is_numeric($raw) && (float) $raw >= 0 && (float) $raw <= 99.9,
+                'choice' => in_array($raw, $question->options ?? [], true),
+                default => mb_strlen($raw) <= 500,
+            };
+
+            if (! $valid) {
+                $errors[] = "Check your answer to: {$question->question}";
+
+                continue;
+            }
+
+            $answers[$question->id] = [
+                'question' => $question->question,
+                'type' => $question->type,
+                'answer' => $question->type === 'yes_no' ? strtolower($raw) : $raw,
+            ];
+        }
+
+        return ['errors' => $errors, 'answers' => $answers];
     }
 }

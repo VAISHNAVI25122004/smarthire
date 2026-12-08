@@ -9,6 +9,14 @@
         $branches = config('campus.branches');
         $selectedBranches = old('eligible_branches', $jobPosting ? $jobPosting->allowedBranches() : []);
         $requiredSkillsText = old('required_skills', $jobPosting?->required_skills ? implode(', ', $jobPosting->required_skills) : '');
+        $questionRows = old('questions', $jobPosting
+            ? $jobPosting->screeningQuestions->map(fn ($q) => [
+                'text' => $q->question,
+                'type' => $q->type,
+                'required' => $q->is_required,
+                'options' => $q->options ? implode(', ', $q->options) : '',
+            ])->values()->all()
+            : []);
     @endphp
 
     <div class="py-12">
@@ -131,6 +139,44 @@
                               placeholder="One per line, e.g. Health insurance, Paid leave, Sick leave">{{ old('benefits', $jobPosting?->benefits) }}</textarea>
                     <x-input-error :messages="$errors->get('benefits')" class="mt-2" />
                 </div>
+
+                <fieldset class="mt-6 border border-gray-200 rounded-md p-4">
+                    <legend class="px-1 text-sm font-medium text-gray-700">Screening questions (candidates answer these before applying)</legend>
+                    <p class="text-xs text-gray-500 mb-3">Leave a row blank to skip it. Up to 10 questions. For a dropdown, type the options separated by commas, e.g. "Below 3 LPA, 3 to 5 LPA, 5 to 8 LPA".</p>
+
+                    @for ($i = 0; $i < 10; $i++)
+                        @php($row = $questionRows[$i] ?? [])
+                        <div class="mb-4 border-b border-gray-100 pb-4">
+                            <label for="question-text-{{ $i }}" class="block text-sm text-gray-700">Question {{ $i + 1 }}</label>
+                            <input id="question-text-{{ $i }}" type="text" name="questions[{{ $i }}][text]" maxlength="300"
+                                   value="{{ $row['text'] ?? '' }}"
+                                   placeholder="e.g. Are you willing to relocate?"
+                                   class="block mt-1 w-full border-gray-300 rounded-md shadow-sm text-sm">
+                            <div class="mt-2 flex flex-wrap items-center gap-4 text-sm">
+                                <label for="question-type-{{ $i }}" class="flex items-center gap-2">
+                                    Answer type
+                                    <select id="question-type-{{ $i }}" name="questions[{{ $i }}][type]" class="border-gray-300 rounded-md text-sm">
+                                        @foreach (\App\Models\ScreeningQuestion::TYPES as $value => $label)
+                                            <option value="{{ $value }}" @selected(($row['type'] ?? 'yes_no') === $value)>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                </label>
+                                <label class="flex items-center gap-2">
+                                    <input type="checkbox" name="questions[{{ $i }}][required]" value="1" class="rounded"
+                                           @checked(! empty($row['required']))>
+                                    Required
+                                </label>
+                            </div>
+                            <div class="mt-2 text-sm">
+                                <label for="question-options-{{ $i }}" class="block text-gray-700">Dropdown options (only for the Dropdown type)</label>
+                                <input id="question-options-{{ $i }}" type="text" name="questions[{{ $i }}][options]"
+                                       value="{{ $row['options'] ?? '' }}"
+                                       placeholder="e.g. Below 3 LPA, 3 to 5 LPA, 5 to 8 LPA, 8+ LPA"
+                                       class="block mt-1 w-full border-gray-300 rounded-md shadow-sm text-sm">
+                            </div>
+                        </div>
+                    @endfor
+                </fieldset>
 
                 <div class="mt-4">
                     <x-input-label for="description" :value="__('Description')" />
