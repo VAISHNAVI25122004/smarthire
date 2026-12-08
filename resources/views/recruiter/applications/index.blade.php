@@ -92,7 +92,18 @@
                                            class="bulk-check rounded"
                                            aria-label="Select {{ $application->candidateProfile->user->name }}">
                                 </td>
-                                <td class="p-3">{{ $application->candidateProfile->user->name }}</td>
+                                                                <td class="p-3">
+                                    {{ $application->candidateProfile->user->name }}
+
+                                    @if (! empty($application->screening_answers))
+                                        <div class="mt-2 space-y-1 text-xs text-gray-700">
+                                            <p class="font-semibold">Screening answers</p>
+                                            @foreach ($application->screening_answers as $answer)
+                                                <div>{{ $answer['question'] }}: <span class="font-medium">{{ $answer['answer'] }}</span></div>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </td>
                                 <td class="p-3">{{ $application->candidateProfile->headline ?? '—' }}</td>
                                 <td class="p-3">{{ $application->candidateProfile->skills ?? '—' }}</td>
                                 <td class="p-3">
