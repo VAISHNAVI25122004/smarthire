@@ -14,12 +14,12 @@
 
             <form method="GET" action="{{ route('admin.users.index') }}" class="mb-4 flex flex-wrap gap-3 items-end">
                 <div>
-                    <label class="block text-sm text-gray-600">Search name or email</label>
-                    <input type="text" name="q" value="{{ $search }}" class="border-gray-300 rounded-md text-sm">
+                    <label for="filter-search" class="block text-sm text-gray-600">Search name or email</label>
+                    <input id="filter-search" type="text" name="q" value="{{ $search }}" class="border-gray-300 rounded-md text-sm">
                 </div>
                 <div>
-                    <label class="block text-sm text-gray-600">Role</label>
-                    <select name="role" class="border-gray-300 rounded-md text-sm">
+                    <label for="filter-role" class="block text-sm text-gray-600">Role</label>
+                    <select id="filter-role" name="role" class="border-gray-300 rounded-md text-sm">
                         <option value="">All roles</option>
                         @foreach ($roles as $option)
                             <option value="{{ $option }}" @selected($role === $option)>{{ ucfirst($option) }}</option>

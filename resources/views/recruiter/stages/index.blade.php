@@ -15,7 +15,9 @@
                         <form method="POST" action="{{ route('recruiter.stages.update', $stage) }}" class="flex gap-2">
                             @csrf
                             @method('PATCH')
-                            <input name="name" value="{{ $stage->name }}" required maxlength="60" class="rounded-md border-gray-300">
+                            <input name="name" value="{{ $stage->name }}" required maxlength="60"
+                                   aria-label="Stage name for stage {{ $stage->position }}"
+                                   class="rounded-md border-gray-300">
                             <button class="btn-secondary">Rename</button>
                         </form>
                         <form method="POST" action="{{ route('recruiter.stages.destroy', $stage) }}"
@@ -35,7 +37,9 @@
             <h3 class="font-semibold mb-4">Add a stage</h3>
             <form method="POST" action="{{ route('recruiter.job-postings.stages.store', $jobPosting) }}" class="flex gap-2">
                 @csrf
-                <input name="name" placeholder="e.g. Group discussion" required maxlength="60" class="rounded-md border-gray-300">
+                <input name="name" placeholder="e.g. Group discussion" required maxlength="60"
+                       aria-label="New stage name"
+                       class="rounded-md border-gray-300">
                 <button class="btn-primary">Add stage</button>
             </form>
         </div>

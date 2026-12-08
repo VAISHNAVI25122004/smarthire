@@ -58,7 +58,8 @@
                                         @csrf
                                         @method('PATCH')
                                         <div class="flex gap-2">
-                                            <select name="status" class="border-gray-300 rounded-md text-sm">
+                                            <select name="status" class="border-gray-300 rounded-md text-sm"
+                                                    aria-label="Status for {{ $company->name }}">
                                                 @foreach (['pending', 'approved', 'rejected'] as $option)
                                                     <option value="{{ $option }}" @selected($company->status === $option)>{{ ucfirst($option) }}</option>
                                                 @endforeach
@@ -68,6 +69,7 @@
                                         <input type="text" name="rejection_reason" maxlength="1000"
                                                value="{{ old('rejection_reason', $company->status === 'rejected' ? $company->rejection_reason : '') }}"
                                                placeholder="Reason (required when rejecting)"
+                                               aria-label="Rejection reason for {{ $company->name }}"
                                                class="border-gray-300 rounded-md text-sm">
                                         @error('rejection_reason')
                                             <p class="text-xs text-red-700">{{ $message }}</p>

@@ -52,12 +52,12 @@
 
             @foreach ($questions as $index => $question)
                 <fieldset class="apply-step" data-step="{{ $index }}" @if ($index > 0) hidden @endif>
-                    <p class="text-sm text-gray-500 mb-2">Question {{ $index + 1 }} of {{ $questions->count() }}</p>
-
                     <legend id="q-label-{{ $question->id }}" class="font-medium text-gray-800 mb-3">
                         {{ $question->question }}
                         @if ($question->is_required) <span class="text-red-600">*</span> @endif
                     </legend>
+
+                    <p class="text-sm text-gray-500 mb-2">Question {{ $index + 1 }} of {{ $questions->count() }}</p>
 
                     @if ($question->type === 'yes_no')
                         <div class="flex gap-6 text-sm">

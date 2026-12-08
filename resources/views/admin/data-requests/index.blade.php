@@ -49,11 +49,14 @@
                                         <form method="POST" action="{{ route('admin.data-requests.update', $item) }}" class="flex flex-col gap-2">
                                             @csrf
                                             @method('PATCH')
-                                            <select name="status" class="border-gray-300 rounded-md text-sm">
+                                            <select name="status" class="border-gray-300 rounded-md text-sm"
+                                                    aria-label="Decision for {{ $item->user->name }}'s request">
                                                 <option value="completed">Completed</option>
                                                 <option value="rejected">Rejected</option>
                                             </select>
-                                            <input type="text" name="admin_note" maxlength="1000" placeholder="Note (optional)" class="border-gray-300 rounded-md text-sm">
+                                            <input type="text" name="admin_note" maxlength="1000" placeholder="Note (optional)"
+                                                   aria-label="Note for {{ $item->user->name }}'s request"
+                                                   class="border-gray-300 rounded-md text-sm">
                                             <button class="px-3 py-1 bg-gray-800 text-white rounded-md text-sm justify-self-start">Save</button>
                                         </form>
                                     @else

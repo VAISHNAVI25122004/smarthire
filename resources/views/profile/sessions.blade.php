@@ -32,7 +32,7 @@
                                     <form method="POST" action="{{ route('sessions.destroy', $session->id) }}">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="btn-danger">Sign out</button>
+                                        <button class="btn-danger" aria-label="Sign out {{ $session->agent }}">Sign out</button>
                                     </form>
                                 @endunless
                             </td>
@@ -48,7 +48,10 @@
             <form method="POST" action="{{ route('sessions.logout-others') }}" class="flex gap-3 items-start">
                 @csrf
                 <div>
-                    <input type="password" name="password" required class="rounded-md border-gray-300" placeholder="Password">
+                    <input type="password" name="password" required autocomplete="current-password"
+                           aria-label="Your password to confirm"
+                           placeholder="Password"
+                           class="rounded-md border-gray-300">
                     @error('password')
                         <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
                     @enderror

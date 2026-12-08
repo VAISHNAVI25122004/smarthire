@@ -44,6 +44,7 @@
                                         @csrf
                                         @method('PATCH')
                                         <textarea name="admin_reply" rows="3" required maxlength="2000"
+                                                  aria-label="Reply to ticket: {{ $ticket->subject }}"
                                                   class="border-gray-300 rounded-md text-sm">{{ $ticket->admin_reply }}</textarea>
                                         <label class="flex items-center gap-2 text-xs">
                                             <input type="checkbox" name="close" value="1" class="rounded">

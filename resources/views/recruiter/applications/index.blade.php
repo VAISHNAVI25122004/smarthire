@@ -166,7 +166,8 @@
                                         <form method="POST" action="{{ route('recruiter.applications.move-stage', $application) }}" class="flex gap-2">
                                             @csrf
                                             @method('PATCH')
-                                            <select name="stage_id" class="border-gray-300 rounded-md text-sm">
+                                            <select name="stage_id" class="border-gray-300 rounded-md text-sm"
+                                                    aria-label="Move {{ $application->candidateProfile->user->name }} to stage">
                                                 @foreach ($jobPosting->stages as $stage)
                                                     <option value="{{ $stage->id }}" @selected((int) $application->recruitment_stage_id === $stage->id)>{{ $stage->name }}</option>
                                                 @endforeach
@@ -181,7 +182,8 @@
                                         <form method="POST" action="{{ route('recruiter.applications.update-status', $application) }}" class="flex gap-2">
                                             @csrf
                                             @method('PATCH')
-                                            <select name="status" class="border-gray-300 rounded-md text-sm">
+                                            <select name="status" class="border-gray-300 rounded-md text-sm"
+                                                    aria-label="New status for {{ $application->candidateProfile->user->name }}">
                                                 @foreach ($next as $option)
                                                     <option value="{{ $option }}">{{ ucfirst($option) }}</option>
                                                 @endforeach
@@ -223,12 +225,17 @@
                                                                 <form method="POST" action="{{ route('recruiter.interviews.reschedule', $interview) }}" class="mt-2 grid gap-2">
                                                                     @csrf
                                                                     @method('PATCH')
-                                                                    <input type="datetime-local" name="scheduled_at" required class="border-gray-300 rounded-md text-sm">
-                                                                    <select name="mode" class="border-gray-300 rounded-md text-sm">
+                                                                    <input type="datetime-local" name="scheduled_at" required
+                                                                           aria-label="New date and time for {{ $interview->round_name }}"
+                                                                           class="border-gray-300 rounded-md text-sm">
+                                                                    <select name="mode" class="border-gray-300 rounded-md text-sm"
+                                                                            aria-label="Interview mode for {{ $interview->round_name }}">
                                                                         <option value="online" @selected($interview->mode === 'online')>Online</option>
                                                                         <option value="onsite" @selected($interview->mode === 'onsite')>Onsite</option>
                                                                     </select>
-                                                                    <input name="location" value="{{ $interview->location }}" placeholder="Link or room (optional)" class="border-gray-300 rounded-md text-sm">
+                                                                    <input name="location" value="{{ $interview->location }}" placeholder="Link or room (optional)"
+                                                                           aria-label="Link or room for {{ $interview->round_name }}"
+                                                                           class="border-gray-300 rounded-md text-sm">
                                                                     <button class="px-3 py-1 bg-gray-800 text-white rounded-md text-sm justify-self-start">Save new time</button>
                                                                 </form>
                                                             </details>
@@ -253,18 +260,22 @@
 
                                                     <form method="POST" action="{{ route('recruiter.interviews.scorecard', $interview) }}" class="mt-3 grid gap-2 md:grid-cols-4">
                                                         @csrf
-                                                        <select name="rating" class="border-gray-300 rounded-md text-sm" required>
+                                                        <select name="rating" class="border-gray-300 rounded-md text-sm" required
+                                                                aria-label="Rating out of 5 for {{ $interview->round_name }}">
                                                             @for ($i = 1; $i <= 5; $i++)
                                                                 <option value="{{ $i }}">{{ $i }}/5</option>
                                                             @endfor
                                                         </select>
-                                                        <select name="recommendation" class="border-gray-300 rounded-md text-sm" required>
+                                                        <select name="recommendation" class="border-gray-300 rounded-md text-sm" required
+                                                                aria-label="Recommendation for {{ $interview->round_name }}">
                                                             <option value="strong_yes">Strong yes</option>
                                                             <option value="yes">Yes</option>
                                                             <option value="no">No</option>
                                                             <option value="strong_no">Strong no</option>
                                                         </select>
-                                                        <input name="notes" placeholder="Notes (optional)" class="border-gray-300 rounded-md text-sm md:col-span-2">
+                                                        <input name="notes" placeholder="Notes (optional)"
+                                                               aria-label="Scorecard notes for {{ $interview->round_name }}"
+                                                               class="border-gray-300 rounded-md text-sm md:col-span-2">
                                                         <button class="px-3 py-1 bg-gray-800 text-white rounded-md text-sm justify-self-start md:col-span-4">Save scorecard</button>
                                                     </form>
                                                 </div>
@@ -278,13 +289,20 @@
                                             @if (in_array($application->status, ['shortlisted', 'interview'], true))
                                                 <form method="POST" action="{{ route('recruiter.applications.interviews.store', $application) }}" class="grid gap-2">
                                                     @csrf
-                                                    <input name="round_name" placeholder="Round name, e.g. Technical 1" required class="border-gray-300 rounded-md text-sm">
-                                                    <input type="datetime-local" name="scheduled_at" required class="border-gray-300 rounded-md text-sm">
-                                                    <select name="mode" class="border-gray-300 rounded-md text-sm">
+                                                    <input name="round_name" placeholder="Round name, e.g. Technical 1" required
+                                                           aria-label="Round name"
+                                                           class="border-gray-300 rounded-md text-sm">
+                                                    <input type="datetime-local" name="scheduled_at" required
+                                                           aria-label="Round date and time"
+                                                           class="border-gray-300 rounded-md text-sm">
+                                                    <select name="mode" class="border-gray-300 rounded-md text-sm"
+                                                            aria-label="Round mode">
                                                         <option value="online">Online</option>
                                                         <option value="onsite">Onsite</option>
                                                     </select>
-                                                    <input name="location" placeholder="Link or room (optional)" class="border-gray-300 rounded-md text-sm">
+                                                    <input name="location" placeholder="Link or room (optional)"
+                                                           aria-label="Round link or room"
+                                                           class="border-gray-300 rounded-md text-sm">
 
                                                     @if ($jobPosting->interviewQuestions->isNotEmpty())
                                                         <fieldset class="grid gap-1 text-sm">
@@ -318,9 +336,15 @@
                                         @elseif ($application->status === 'selected')
                                             <form method="POST" action="{{ route('recruiter.applications.offer.store', $application) }}" class="grid gap-2 md:grid-cols-4">
                                                 @csrf
-                                                <input name="package" placeholder="Package, e.g. 6.5 LPA" required class="border-gray-300 rounded-md text-sm">
-                                                <input type="date" name="joining_date" class="border-gray-300 rounded-md text-sm">
-                                                <input type="datetime-local" name="expires_at" required class="border-gray-300 rounded-md text-sm">
+                                                <input name="package" placeholder="Package, e.g. 6.5 LPA" required
+                                                       aria-label="Offer package"
+                                                       class="border-gray-300 rounded-md text-sm">
+                                                <input type="date" name="joining_date"
+                                                       aria-label="Joining date"
+                                                       class="border-gray-300 rounded-md text-sm">
+                                                <input type="datetime-local" name="expires_at" required
+                                                       aria-label="Offer expiry date and time"
+                                                       class="border-gray-300 rounded-md text-sm">
                                                 <button class="px-3 py-1 bg-gray-800 text-white rounded-md text-sm justify-self-start">Release offer</button>
                                             </form>
                                         @else

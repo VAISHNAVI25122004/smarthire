@@ -9,14 +9,21 @@
         $branches = config('campus.branches');
         $selectedBranches = old('eligible_branches', $jobPosting ? $jobPosting->allowedBranches() : []);
         $requiredSkillsText = old('required_skills', $jobPosting?->required_skills ? implode(', ', $jobPosting->required_skills) : '');
-        $questionRows = old('questions', $jobPosting
+
+        // Screening question rows: the submitted values if the form failed validation, otherwise the saved questions.
+        $savedQuestions = $jobPosting
             ? $jobPosting->screeningQuestions->map(fn ($q) => [
-                'text' => $q->question,
+                'question' => $q->question,
                 'type' => $q->type,
+                'options' => implode(', ', $q->options ?? []),
                 'required' => $q->is_required,
-                'options' => $q->options ? implode(', ', $q->options) : '',
             ])->values()->all()
-            : []);
+            : [];
+        $questionRows = old('questions', $savedQuestions);
+
+        $typeOptions = collect(\App\Models\ScreeningQuestion::TYPES)->mapWithKeys(function ($value, $key) {
+            return is_int($key) ? [$value => ucfirst(str_replace('_', ' ', $value))] : [$key => $value];
+        })->all();
     @endphp
 
     <div class="py-12">
@@ -141,38 +148,47 @@
                 </div>
 
                 <fieldset class="mt-6 border border-gray-200 rounded-md p-4">
-                    <legend class="px-1 text-sm font-medium text-gray-700">Screening questions (candidates answer these before applying)</legend>
-                    <p class="text-xs text-gray-500 mb-3">Leave a row blank to skip it. Up to 10 questions. For a dropdown, type the options separated by commas, e.g. "Below 3 LPA, 3 to 5 LPA, 5 to 8 LPA".</p>
+                    <legend class="px-1 text-sm font-medium text-gray-700">Screening questions for candidates (optional, up to 10)</legend>
+                    <p class="text-xs text-gray-500 mb-4">Candidates answer these before applying. For a dropdown, enter the options separated by commas.</p>
 
                     @for ($i = 0; $i < 10; $i++)
-                        @php($row = $questionRows[$i] ?? [])
-                        <div class="mb-4 border-b border-gray-100 pb-4">
-                            <label for="question-text-{{ $i }}" class="block text-sm text-gray-700">Question {{ $i + 1 }}</label>
-                            <input id="question-text-{{ $i }}" type="text" name="questions[{{ $i }}][text]" maxlength="300"
-                                   value="{{ $row['text'] ?? '' }}"
-                                   placeholder="e.g. Are you willing to relocate?"
-                                   class="block mt-1 w-full border-gray-300 rounded-md shadow-sm text-sm">
-                            <div class="mt-2 flex flex-wrap items-center gap-4 text-sm">
-                                <label for="question-type-{{ $i }}" class="flex items-center gap-2">
-                                    Answer type
-                                    <select id="question-type-{{ $i }}" name="questions[{{ $i }}][type]" class="border-gray-300 rounded-md text-sm">
-                                        @foreach (\App\Models\ScreeningQuestion::TYPES as $value => $label)
-                                            <option value="{{ $value }}" @selected(($row['type'] ?? 'yes_no') === $value)>{{ $label }}</option>
-                                        @endforeach
-                                    </select>
-                                </label>
-                                <label class="flex items-center gap-2">
+                        @php
+                            $row = $questionRows[$i] ?? [];
+                            $rowOptions = $row['options'] ?? '';
+                            $rowOptions = is_array($rowOptions) ? implode(', ', $rowOptions) : $rowOptions;
+                        @endphp
+                        <div class="grid gap-3 md:grid-cols-12 border-b border-gray-100 pb-4 mb-4">
+                            <div class="md:col-span-6">
+                                <label for="question-text-{{ $i }}" class="block text-xs text-gray-600">Question {{ $i + 1 }}</label>
+                                <input id="question-text-{{ $i }}" type="text" name="questions[{{ $i }}][question]" maxlength="500"
+                                       value="{{ $row['question'] ?? '' }}" placeholder="e.g. Are you willing to relocate?"
+                                       class="block mt-1 w-full border-gray-300 rounded-md shadow-sm text-sm">
+                            </div>
+
+                            <div class="md:col-span-3">
+                                <label for="question-type-{{ $i }}" class="block text-xs text-gray-600">Answer type</label>
+                                <select id="question-type-{{ $i }}" name="questions[{{ $i }}][type]"
+                                        class="block mt-1 w-full border-gray-300 rounded-md shadow-sm text-sm">
+                                    <option value="">Select</option>
+                                    @foreach ($typeOptions as $value => $label)
+                                        <option value="{{ $value }}" @selected(($row['type'] ?? null) === $value)>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="md:col-span-3">
+                                <label for="question-options-{{ $i }}" class="block text-xs text-gray-600">Options (dropdown only)</label>
+                                <input id="question-options-{{ $i }}" type="text" name="questions[{{ $i }}][options]"
+                                       value="{{ $rowOptions }}" placeholder="e.g. Yes, No, Maybe"
+                                       class="block mt-1 w-full border-gray-300 rounded-md shadow-sm text-sm">
+                            </div>
+
+                            <div class="md:col-span-12">
+                                <label class="flex items-center gap-2 text-sm">
                                     <input type="checkbox" name="questions[{{ $i }}][required]" value="1" class="rounded"
                                            @checked(! empty($row['required']))>
-                                    Required
+                                    Candidate must answer this question
                                 </label>
-                            </div>
-                            <div class="mt-2 text-sm">
-                                <label for="question-options-{{ $i }}" class="block text-gray-700">Dropdown options (only for the Dropdown type)</label>
-                                <input id="question-options-{{ $i }}" type="text" name="questions[{{ $i }}][options]"
-                                       value="{{ $row['options'] ?? '' }}"
-                                       placeholder="e.g. Below 3 LPA, 3 to 5 LPA, 5 to 8 LPA, 8+ LPA"
-                                       class="block mt-1 w-full border-gray-300 rounded-md shadow-sm text-sm">
                             </div>
                         </div>
                     @endfor

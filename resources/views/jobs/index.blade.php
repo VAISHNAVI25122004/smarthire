@@ -2,16 +2,18 @@
     <h2 class="text-2xl font-semibold mb-4">Open positions</h2>
 
     <form method="GET" action="{{ route('jobs.index') }}" class="grid gap-3 md:grid-cols-4 mb-6">
-        <input type="text" name="q" value="{{ request('q') }}" placeholder="Search by title" class="border-gray-300 rounded-md">
+        <input type="text" name="q" value="{{ request('q') }}" placeholder="Search by title"
+               aria-label="Search jobs by title"
+               class="border-gray-300 rounded-md">
 
-        <select name="location" class="border-gray-300 rounded-md">
+        <select name="location" aria-label="Filter jobs by location" class="border-gray-300 rounded-md">
             <option value="">All locations</option>
             @foreach ($locations as $loc)
                 <option value="{{ $loc }}" @selected(request('location') === $loc)>{{ $loc }}</option>
             @endforeach
         </select>
 
-        <select name="type" class="border-gray-300 rounded-md">
+        <select name="type" aria-label="Filter jobs by employment type" class="border-gray-300 rounded-md">
             <option value="">All types</option>
             @foreach ($types as $value => $label)
                 <option value="{{ $value }}" @selected(request('type') === $value)>{{ $label }}</option>

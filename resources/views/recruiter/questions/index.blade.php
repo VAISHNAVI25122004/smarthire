@@ -17,8 +17,10 @@
                 <form method="POST" action="{{ route('recruiter.job-postings.questions.store', $jobPosting) }}" class="grid gap-3 md:grid-cols-3">
                     @csrf
                     <input name="question" required maxlength="500" placeholder="e.g. Explain how you would design a REST API"
+                           aria-label="Interview question"
                            class="md:col-span-2 border-gray-300 rounded-md text-sm">
                     <input name="category" maxlength="30" placeholder="Category, e.g. Technical"
+                           aria-label="Question category"
                            class="border-gray-300 rounded-md text-sm">
                     <button class="px-3 py-1 bg-gray-800 text-white rounded-md text-sm justify-self-start md:col-span-3">Save question</button>
                 </form>
