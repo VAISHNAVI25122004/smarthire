@@ -17,6 +17,16 @@ class InterviewController extends Controller
     {
         $service->schedule($application, $request->validated(), $request->user());
 
+        // Save the questions picked from this job's bank onto the round just created.
+        $questions = $this->selectedQuestions($request, $application);
+
+        if ($questions !== []) {
+            Interview::where('application_id', $application->id)
+                ->latest('id')
+                ->first()
+                ?->update(['questions' => $questions]);
+        }
+
         return back()->with('success', 'Interview scheduled.');
     }
 
@@ -48,5 +58,28 @@ class InterviewController extends Controller
         $service->cancel($interview, $request->user());
 
         return back()->with('success', 'Interview cancelled.');
+    }
+
+    /**
+     * The question texts the recruiter ticked, limited to this job's question bank.
+     *
+     * @return list<string>
+     */
+    private function selectedQuestions(Request $request, Application $application): array
+    {
+        $ids = collect($request->input('question_ids', []))
+            ->map(fn ($id) => (int) $id)
+            ->filter()
+            ->all();
+
+        if ($ids === []) {
+            return [];
+        }
+
+        return $application->jobPosting->interviewQuestions()
+            ->whereIn('id', $ids)
+            ->pluck('question')
+            ->values()
+            ->all();
     }
 }

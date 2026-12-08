@@ -15,13 +15,14 @@ class Interview extends Model
 
     protected $fillable = [
         'application_id', 'round_name', 'scheduled_at',
-        'mode', 'location', 'status', 'created_by',
+        'mode', 'location', 'status', 'created_by', 'questions',
     ];
 
     protected function casts(): array
     {
         return [
             'scheduled_at' => 'datetime',
+            'questions' => 'array',
         ];
     }
 

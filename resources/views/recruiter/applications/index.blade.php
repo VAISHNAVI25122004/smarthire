@@ -1,6 +1,9 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Applicants: {{ $jobPosting->title }}</h2>
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            Applicants: {{ $jobPosting->title }}
+            <a href="{{ route('recruiter.job-postings.questions', $jobPosting) }}" class="ms-4 text-sm underline">Question bank</a>
+        </h2>
     </x-slot>
 
     <div class="py-12">
@@ -205,6 +208,14 @@
                                                         · <span class="capitalize">{{ $interview->status }}</span>
                                                     </div>
 
+                                                    @if ($interview->questions)
+                                                        <ul class="mt-2 list-disc ml-5 text-xs text-gray-700">
+                                                            @foreach ($interview->questions as $askedQuestion)
+                                                                <li>{{ $askedQuestion }}</li>
+                                                            @endforeach
+                                                        </ul>
+                                                    @endif
+
                                                     @if ($interview->status === 'scheduled')
                                                         <div class="mt-2 flex flex-wrap items-start gap-6">
                                                             <details class="text-xs">
@@ -274,6 +285,19 @@
                                                         <option value="onsite">Onsite</option>
                                                     </select>
                                                     <input name="location" placeholder="Link or room (optional)" class="border-gray-300 rounded-md text-sm">
+
+                                                    @if ($jobPosting->interviewQuestions->isNotEmpty())
+                                                        <fieldset class="grid gap-1 text-sm">
+                                                            <legend class="text-xs text-gray-600">Questions for this round</legend>
+                                                            @foreach ($jobPosting->interviewQuestions as $bankQuestion)
+                                                                <label class="flex items-start gap-2">
+                                                                    <input type="checkbox" name="question_ids[]" value="{{ $bankQuestion->id }}" class="mt-1 rounded">
+                                                                    <span>{{ $bankQuestion->question }}</span>
+                                                                </label>
+                                                            @endforeach
+                                                        </fieldset>
+                                                    @endif
+
                                                     <button class="px-3 py-1 bg-gray-800 text-white rounded-md text-sm justify-self-start">Schedule</button>
                                                 </form>
                                             @else

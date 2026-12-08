@@ -80,6 +80,11 @@ class JobPosting extends Model
         return $this->hasMany(ScreeningQuestion::class)->orderBy('position')->orderBy('id');
     }
 
+    public function interviewQuestions(): HasMany
+    {
+        return $this->hasMany(InterviewQuestion::class)->orderBy('position')->orderBy('id');
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', 'published');

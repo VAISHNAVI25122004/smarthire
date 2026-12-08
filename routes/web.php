@@ -90,6 +90,10 @@ Route::middleware(['auth', 'verified', 'role:recruiter', EnsureTwoFactor::class]
         Route::patch('stages/{stage}', [RecruitmentStageController::class, 'update'])->name('stages.update');
         Route::delete('stages/{stage}', [RecruitmentStageController::class, 'destroy'])->name('stages.destroy');
 
+        Route::get('/job-postings/{jobPosting}/questions', [\App\Http\Controllers\Recruiter\InterviewQuestionController::class, 'index'])->name('job-postings.questions');
+        Route::post('/job-postings/{jobPosting}/questions', [\App\Http\Controllers\Recruiter\InterviewQuestionController::class, 'store'])->name('job-postings.questions.store');
+        Route::delete('/interview-questions/{interviewQuestion}', [\App\Http\Controllers\Recruiter\InterviewQuestionController::class, 'destroy'])->name('interview-questions.destroy');
+
         Route::get('/job-postings/{jobPosting}/applications', [RecruiterApplicationController::class, 'index'])->name('job-postings.applications');
         Route::patch('/applications/{application}/status', [RecruiterApplicationController::class, 'updateStatus'])->name('applications.update-status');
         Route::post('/applications/{application}/interviews', [RecruiterInterviewController::class, 'store'])->name('applications.interviews.store');
