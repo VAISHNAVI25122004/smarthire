@@ -30,6 +30,61 @@ class ApplicationController extends Controller
         ]);
     }
 
+        /**
+     * Everything that happened to the candidate's applications, in date order.
+     */
+    public function timeline(Request $request): View
+    {
+        $profile = CandidateProfile::firstOrCreate(['user_id' => $request->user()->id]);
+
+        $applications = $profile->applications()
+            ->with('jobPosting', 'statusHistories', 'interviews', 'offer')
+            ->get();
+
+        $events = collect();
+
+        foreach ($applications as $application) {
+            $job = $application->jobPosting?->title ?? 'Job';
+
+            if ($application->applied_at) {
+                $events->push(['at' => $application->applied_at, 'job' => $job, 'text' => 'Applied']);
+            }
+
+            foreach ($application->statusHistories as $history) {
+                $from = $history->from_status ? ucfirst($history->from_status) : 'New';
+
+                $events->push([
+                    'at' => $history->created_at,
+                    'job' => $job,
+                    'text' => "Status changed from {$from} to ".ucfirst($history->to_status),
+                ]);
+            }
+
+            foreach ($application->interviews as $interview) {
+                $events->push([
+                    'at' => $interview->scheduled_at,
+                    'job' => $job,
+                    'text' => "Interview: {$interview->round_name} ({$interview->mode}), {$interview->status}",
+                ]);
+            }
+
+            if ($application->offer) {
+                $events->push([
+                    'at' => $application->offer->created_at,
+                    'job' => $job,
+                    'text' => "Offer: {$application->offer->package}, {$application->offer->status}",
+                ]);
+            }
+        }
+
+        $events = $events
+            ->filter(fn (array $event) => $event['at'] !== null)
+            ->sortBy('at')
+            ->values();
+
+        return view('candidate.timeline', ['events' => $events]);
+    }
+
     public function apply(Request $request, JobPosting $jobPosting): RedirectResponse
     {
         if ($jobPosting->status !== 'published') {

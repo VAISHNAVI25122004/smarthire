@@ -5,6 +5,7 @@
     if ($user->isCandidate()) {
         $navLinks[] = ['label' => 'Jobs', 'href' => route('jobs.index'), 'active' => request()->is('jobs*')];
         $navLinks[] = ['label' => 'My applications', 'href' => url('/candidate/applications'), 'active' => request()->is('candidate/applications*')];
+        $navLinks[] = ['label' => 'Timeline', 'href' => url('/candidate/timeline'), 'active' => request()->is('candidate/timeline*')];
         $navLinks[] = ['label' => 'Announcements', 'href' => route('candidate.announcements.index'), 'active' => request()->is('candidate/announcements*')];
         $navLinks[] = ['label' => 'My profile', 'href' => url('/candidate/profile'), 'active' => request()->is('candidate/profile*')];
     } elseif ($user->isRecruiter()) {
