@@ -112,6 +112,16 @@
                                         </div>
                                     @endif
 
+                                    @php($timelineGaps = $analysisResume?->analysis['timeline']['gaps'] ?? [])
+                                    @if ($timelineGaps)
+                                        <div class="mb-2 text-xs text-amber-700">
+                                            Gaps:
+                                            @foreach ($timelineGaps as $gap)
+                                                {{ $gap['from'] }} to {{ $gap['to'] }} ({{ $gap['months'] }} months)@if (! $loop->last), @endif
+                                            @endforeach
+                                        </div>
+                                    @endif
+
                                     @if (! $analysisResume)
                                         —
                                     @else

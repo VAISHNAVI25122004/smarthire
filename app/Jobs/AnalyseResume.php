@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\Resume;
 use App\Services\ResumeAnalyser;
+use App\Services\TimelineAnalyser;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -19,7 +20,7 @@ class AnalyseResume implements ShouldQueue
 
     public function __construct(public int $resumeId) {}
 
-    public function handle(ResumeAnalyser $analyser): void
+    public function handle(ResumeAnalyser $analyser, TimelineAnalyser $timeline): void
     {
         $resume = Resume::find($this->resumeId);
 
@@ -32,7 +33,7 @@ class AnalyseResume implements ShouldQueue
 
         $resume->update([
             'extracted_text' => $text,
-            'analysis' => $analyser->analyse($text),
+            'analysis' => $analyser->analyse($text) + ['timeline' => $timeline->analyse($text)],
             'analysed_at' => now(),
         ]);
     }
