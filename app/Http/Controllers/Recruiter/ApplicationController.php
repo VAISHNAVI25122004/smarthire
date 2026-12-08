@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Models\Company;
 use App\Models\JobPosting;
+use App\Models\Resume;
 use App\Services\ApplicationStatusService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,6 +35,18 @@ class ApplicationController extends Controller
             ->latest('applied_at')
             ->paginate(15)
             ->withQueryString();
+
+        // The resume the candidate currently uses. Skill corrections made by the
+        // candidate are saved against this resume, so the recruiter needs to see it.
+        $applications->getCollection()->each(function (Application $application) {
+            $profileId = $application->candidateProfile?->id;
+
+            $application->current_resume = $profileId
+                ? Resume::where('candidate_profile_id', $profileId)
+                    ->where('is_current', true)
+                    ->first()
+                : null;
+        });
 
         return view('recruiter.applications.index', [
             'jobPosting' => $jobPosting,

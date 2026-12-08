@@ -96,18 +96,23 @@
                                 <td class="p-3">{{ $application->candidateProfile->headline ?? '—' }}</td>
                                 <td class="p-3">{{ $application->candidateProfile->skills ?? '—' }}</td>
                                 <td class="p-3">
-                                    @if (! $application->resume)
+                                    @php
+                                        // The candidate's current resume, where their skill corrections are saved.
+                                        // Falls back to the applied resume if there is no current one.
+                                        $analysisResume = $application->current_resume ?? $application->resume;
+                                    @endphp
+                                    @if (! $analysisResume)
                                         —
                                     @else
                                         @include('skills.partials.corrections', [
-                                            'resume' => $application->resume,
-                                            'storeRoute' => route('recruiter.resumes.skills.store', $application->resume),
+                                            'resume' => $analysisResume,
+                                            'storeRoute' => route('recruiter.resumes.skills.store', $analysisResume),
                                         ])
                                     @endif
                                 </td>
                                 <td class="p-3">
-                                    @if ($application->resume)
-                                        <a class="underline" href="{{ route('resumes.download', $application->resume) }}">Download</a>
+                                    @if ($application->current_resume ?? $application->resume)
+                                        <a class="underline" href="{{ route('resumes.download', $application->current_resume ?? $application->resume) }}">Download</a>
                                     @else
                                         —
                                     @endif
