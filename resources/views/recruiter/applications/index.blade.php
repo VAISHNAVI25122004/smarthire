@@ -100,7 +100,18 @@
                                         // The candidate's current resume, where their skill corrections are saved.
                                         // Falls back to the applied resume if there is no current one.
                                         $analysisResume = $application->current_resume ?? $application->resume;
+                                        $match = app(\App\Services\JobMatchService::class)->compare($jobPosting, $analysisResume);
                                     @endphp
+
+                                    @if ($match)
+                                        <div class="mb-2 text-xs">
+                                            <span class="font-semibold">Match: {{ count($match['matched']) }} of {{ $match['required'] }} required skills</span>
+                                            @if ($match['missing'])
+                                                <span class="text-gray-500"> · Missing: {{ implode(', ', $match['missing']) }}</span>
+                                            @endif
+                                        </div>
+                                    @endif
+
                                     @if (! $analysisResume)
                                         —
                                     @else
