@@ -40,6 +40,14 @@
                            placeholder="e.g. Information Technology" class="border-gray-300 rounded-md text-sm">
                 </div>
 
+                <div>
+                    <label for="filter-sort" class="block text-xs text-gray-600">Sort by</label>
+                    <select id="filter-sort" name="sort" class="border-gray-300 rounded-md text-sm">
+                        <option value="latest" @selected(($filters['sort'] ?? 'latest') === 'latest')>Latest applied</option>
+                        <option value="match" @selected(($filters['sort'] ?? null) === 'match')>Best match</option>
+                    </select>
+                </div>
+
                 <div class="flex gap-2">
                     <button class="px-3 py-1 bg-gray-800 text-white rounded-md text-sm">Filter</button>
                     <a href="{{ route('recruiter.job-postings.applications', $jobPosting) }}" class="px-3 py-1 underline text-sm self-center">Clear</a>
@@ -92,7 +100,7 @@
                                            class="bulk-check rounded"
                                            aria-label="Select {{ $application->candidateProfile->user->name }}">
                                 </td>
-                                                                <td class="p-3">
+                                <td class="p-3">
                                     {{ $application->candidateProfile->user->name }}
 
                                     @if (! empty($application->screening_answers))
@@ -116,7 +124,7 @@
 
                                     @if ($match)
                                         <div class="mb-2 text-xs">
-                                            <span class="font-semibold">Match: {{ count($match['matched']) }} of {{ $match['required'] }} required skills</span>
+                                            <span class="font-semibold">Match: {{ $match['percent'] }}% ({{ count($match['matched']) }} of {{ $match['required'] }} required skills)</span>
                                             @if ($match['missing'])
                                                 <span class="text-gray-500"> · Missing: {{ implode(', ', $match['missing']) }}</span>
                                             @endif

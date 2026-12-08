@@ -8,13 +8,18 @@ use App\Models\Company;
 use App\Models\JobPosting;
 use App\Models\Resume;
 use App\Services\ApplicationStatusService;
+use App\Services\JobMatchService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class ApplicationController extends Controller
 {
-    public function index(Request $request, JobPosting $jobPosting): View
+    private const PER_PAGE = 15;
+
+    public function index(Request $request, JobPosting $jobPosting, JobMatchService $matcher): View
     {
         abort_unless($jobPosting->company_id === $this->company($request)->id, 403);
 
@@ -22,31 +27,40 @@ class ApplicationController extends Controller
             'status' => ['nullable', 'in:applied,shortlisted,interview,selected,offered,accepted,declined,expired,rejected,withdrawn'],
             'stage' => ['nullable', 'integer'],
             'branch' => ['nullable', 'string', 'max:100'],
+            'sort' => ['nullable', 'in:latest,match'],
         ]);
 
-        $applications = $jobPosting->applications()
+        $query = $jobPosting->applications()
             ->with('candidateProfile.user', 'resume', 'interviews.scorecards.user', 'recruitmentStage')
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->when($filters['stage'] ?? null, fn ($query, $stage) => $query->where('recruitment_stage_id', $stage))
             ->when($filters['branch'] ?? null, fn ($query, $branch) => $query->whereHas(
                 'candidateProfile',
                 fn ($profile) => $profile->where('branch', $branch)
-            ))
-            ->latest('applied_at')
-            ->paginate(15)
-            ->withQueryString();
+            ));
 
-        // The resume the candidate currently uses. Skill corrections made by the
-        // candidate are saved against this resume, so the recruiter needs to see it.
-        $applications->getCollection()->each(function (Application $application) {
-            $profileId = $application->candidateProfile?->id;
+        if (($filters['sort'] ?? 'latest') === 'match') {
+            // Scores are worked out for every matching applicant, then sorted, then paged.
+            $all = $query->get();
+            $this->attachMatches($all, $jobPosting, $matcher);
 
-            $application->current_resume = $profileId
-                ? Resume::where('candidate_profile_id', $profileId)
-                    ->where('is_current', true)
-                    ->first()
-                : null;
-        });
+            $sorted = $all->sortByDesc(fn (Application $application) => $application->match_percent ?? -1)->values();
+            $page = LengthAwarePaginator::resolveCurrentPage();
+
+            $applications = new LengthAwarePaginator(
+                $sorted->forPage($page, self::PER_PAGE)->values(),
+                $sorted->count(),
+                self::PER_PAGE,
+                $page,
+                ['path' => $request->url(), 'query' => $request->query()]
+            );
+        } else {
+            $applications = $query->latest('applied_at')
+                ->paginate(self::PER_PAGE)
+                ->withQueryString();
+
+            $this->attachMatches($applications->getCollection(), $jobPosting, $matcher);
+        }
 
         return view('recruiter.applications.index', [
             'jobPosting' => $jobPosting,
@@ -96,6 +110,23 @@ class ApplicationController extends Controller
         }
 
         return back()->with('success', "{$updated} updated, {$skipped} skipped.");
+    }
+
+    /**
+     * Gives each application its current resume and its match percentage (null when not scored).
+     */
+    private function attachMatches(Collection $applications, JobPosting $jobPosting, JobMatchService $matcher): void
+    {
+        foreach ($applications as $application) {
+            $profileId = $application->candidateProfile?->id;
+
+            $application->current_resume = $profileId
+                ? Resume::where('candidate_profile_id', $profileId)->where('is_current', true)->first()
+                : null;
+
+            $match = $matcher->compare($jobPosting, $application->current_resume ?? $application->resume);
+            $application->match_percent = $match['percent'] ?? null;
+        }
     }
 
     private function company(Request $request): Company

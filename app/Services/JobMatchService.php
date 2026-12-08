@@ -13,7 +13,7 @@ class JobMatchService
      * How well a resume's skills cover the job's required skills.
      * Returns null when the job lists no required skills or there is no resume.
      *
-     * @return array{required: int, matched: list<string>, missing: list<string>}|null
+     * @return array{required: int, matched: list<string>, missing: list<string>, percent: int}|null
      */
     public function compare(JobPosting $jobPosting, ?Resume $resume): ?array
     {
@@ -31,10 +31,13 @@ class JobMatchService
 
         $isHave = fn (string $skill) => in_array(mb_strtolower($skill), $have, true);
 
+        $matched = $required->filter($isHave)->values()->all();
+
         return [
             'required' => $required->count(),
-            'matched' => $required->filter($isHave)->values()->all(),
+            'matched' => $matched,
             'missing' => $required->reject($isHave)->values()->all(),
+            'percent' => (int) round(count($matched) / $required->count() * 100),
         ];
     }
 }
