@@ -22,10 +22,9 @@
         @endif
 
         <div>
-            <h2 class="text-2xl font-semibold text-slate-900">Pending tasks</h2>
             <p class="text-sm text-slate-500">{{ $total }} {{ Str::plural('task', $total) }} still need your attention.</p>
         </div>
-
+        
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             <div class="bg-white rounded-xl border border-slate-200 p-4">
                 <p class="text-sm text-slate-500">To review</p>

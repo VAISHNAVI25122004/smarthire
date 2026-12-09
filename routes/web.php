@@ -95,6 +95,7 @@ Route::middleware(['auth', 'verified', 'role:recruiter', EnsureTwoFactor::class]
         Route::delete('/interview-questions/{interviewQuestion}', [\App\Http\Controllers\Recruiter\InterviewQuestionController::class, 'destroy'])->name('interview-questions.destroy');
 
         Route::get('interviews', \App\Http\Controllers\Recruiter\InterviewScheduleController::class . '@index')->name('interviews.index');
+        Route::get('offers', [\App\Http\Controllers\Recruiter\OfferManagementController::class, 'index'])->name('offers.index');
 
         Route::get('/job-postings/{jobPosting}/applications', [RecruiterApplicationController::class, 'index'])->name('job-postings.applications');
         Route::patch('/applications/{application}/status', [RecruiterApplicationController::class, 'updateStatus'])->name('applications.update-status');
