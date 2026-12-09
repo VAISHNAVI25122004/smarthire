@@ -2,13 +2,31 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Log;
 use Smalot\PdfParser\Parser;
 
 class ResumeAnalyser
 {
+    public function __construct(private OcrService $ocr) {}
+
     public function extractText(string $absolutePath): string
     {
-        $text = (new Parser)->parseFile($absolutePath)->getText();
+        $text = '';
+
+        if (strtolower(pathinfo($absolutePath, PATHINFO_EXTENSION)) === 'pdf') {
+            $text = (new Parser)->parseFile($absolutePath)->getText();
+        }
+
+        $text = trim(preg_replace('/[ \t]+/', ' ', $text) ?? '');
+
+        if ($this->ocr->needsOcr($text)) {
+            try {
+                $text = $this->ocr->recognise($absolutePath);
+            } catch (\Throwable $e) {
+                // Keep whatever text was found. The resume is still analysed, just with less text.
+                Log::warning('Resume OCR failed: '.$e->getMessage(), ['path' => $absolutePath]);
+            }
+        }
 
         return trim(preg_replace('/[ \t]+/', ' ', $text) ?? '');
     }
