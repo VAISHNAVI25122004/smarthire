@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ResumeUploadRequest;
 use App\Jobs\AnalyseResume;
 use App\Models\CandidateProfile;
+use App\Services\MalwareScanner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -27,6 +29,17 @@ class ResumeController extends Controller
     {
         $profile = CandidateProfile::firstOrCreate(['user_id' => $request->user()->id]);
         $file = $request->file('resume');
+
+        // Scan the uploaded file before it is saved. An infected or unscannable file is never stored.
+        try {
+            if (! app(MalwareScanner::class)->isClean($file->getRealPath())) {
+                return back()->withErrors(['resume' => 'This file was flagged as unsafe and was not uploaded.']);
+            }
+        } catch (\RuntimeException $e) {
+            Log::error('Resume malware scan failed: '.$e->getMessage());
+
+            return back()->withErrors(['resume' => 'We could not check this file right now. Please try again later.']);
+        }
 
         // Saved to storage/app/private/resumes with a random name. Never in public/.
         $path = $file->store('resumes', 'local');
