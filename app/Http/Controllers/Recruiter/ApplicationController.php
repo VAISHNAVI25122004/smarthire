@@ -125,6 +125,7 @@ class ApplicationController extends Controller
                 : null;
 
             $match = $matcher->compare($jobPosting, $application->current_resume ?? $application->resume);
+            $application->match = $match ?: null;
             $application->match_percent = $match['percent'] ?? null;
         }
     }
