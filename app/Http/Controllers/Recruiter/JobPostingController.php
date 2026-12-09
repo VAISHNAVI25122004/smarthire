@@ -145,7 +145,7 @@ class JobPostingController extends Controller
     private function syncQuestions(JobPosting $jobPosting, Request $request): void
     {
         $rows = collect($request->input('questions', []))
-            ->filter(fn ($row) => is_array($row) && trim((string) ($row['text'] ?? '')) !== '')
+            ->filter(fn ($row) => is_array($row) && trim((string) ($row['question'] ?? '')) !== '')
             ->take(10)
             ->values();
 
@@ -172,7 +172,7 @@ class JobPostingController extends Controller
             }
 
             $jobPosting->screeningQuestions()->create([
-                'question' => mb_substr(trim($row['text']), 0, 300),
+                'question' => mb_substr(trim($row['question']), 0, 300),
                 'type' => $type,
                 'options' => $options,
                 'is_required' => ! empty($row['required']),
