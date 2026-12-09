@@ -71,7 +71,7 @@ Route::middleware(['auth', 'verified', 'role:recruiter', EnsureTwoFactor::class]
     ->name('recruiter.')
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'recruiter'])->name('dashboard');
-        Route::get('/pending', [DashboardController::class, 'pending'])->name('pending');
+        Route::get('pending', \App\Http\Controllers\Recruiter\PendingTasksController::class)->name('pending');
         Route::get('/analytics', [RecruiterAnalyticsController::class, 'index'])->name('analytics.index');
 
         Route::get('/company', [RecruiterCompanyController::class, 'edit'])->name('company.edit');

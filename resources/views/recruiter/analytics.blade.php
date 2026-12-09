@@ -1,49 +1,147 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Analytics</h2>
-    </x-slot>
+@extends('layouts.recruiter')
 
-    <div class="py-12">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="bg-white p-6 shadow sm:rounded-lg">
-                <h3 class="font-semibold mb-4">Applications by status</h3>
+@section('title', 'Analytics')
+@section('header', 'Recruitment analytics')
 
-                @php $max = max(1, $byStatus->max()); @endphp
+@section('content')
+    <div class="max-w-6xl mx-auto space-y-6">
+        <div>
+            <h2 class="text-2xl font-semibold text-slate-900">Recruitment analytics</h2>
+            <p class="text-sm text-slate-500">Track performance and placement insights across your jobs.</p>
+        </div>
 
-                @foreach ($byStatus as $status => $total)
-                    <div class="flex items-center gap-3 mb-2 text-sm">
-                        <span class="w-24 capitalize">{{ $status }}</span>
-                        <div class="flex-1 bg-gray-100 rounded h-4">
-                            <div class="bg-gray-800 h-4 rounded" style="width: {{ round($total / $max * 100) }}%"></div>
-                        </div>
-                        <span class="w-8 text-right">{{ $total }}</span>
-                    </div>
-                @endforeach
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="rounded-xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-5">
+                <p class="text-sm text-slate-600">Total applicants</p>
+                <p class="mt-3 text-3xl font-semibold text-slate-900">{{ $total }}</p>
+            </div>
+            <div class="rounded-xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-5">
+                <p class="text-sm text-slate-600">Hired</p>
+                <p class="mt-3 text-3xl font-semibold text-slate-900">{{ $hired }}</p>
+            </div>
+            <div class="rounded-xl border border-violet-100 bg-gradient-to-br from-violet-50 to-white p-5">
+                <p class="text-sm text-slate-600">Avg time to hire</p>
+                <p class="mt-3 text-3xl font-semibold text-slate-900">{{ $avgDays !== null ? $avgDays.' days' : '—' }}</p>
+            </div>
+            <div class="rounded-xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-5">
+                <p class="text-sm text-slate-600">Placement rate</p>
+                <p class="mt-3 text-3xl font-semibold text-slate-900">{{ $placementRate }}%</p>
+            </div>
+        </div>
+
+        <div class="grid gap-4 lg:grid-cols-3">
+            <div class="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-5">
+                <h3 class="font-semibold text-slate-900">Application funnel</h3>
+                <p class="text-sm text-slate-500 mb-4">Applicants at each stage right now</p>
+                <div class="h-72">
+                    <canvas id="funnelChart"></canvas>
+                </div>
             </div>
 
-            <div class="bg-white p-6 shadow sm:rounded-lg overflow-x-auto">
-                <h3 class="font-semibold mb-4">Applicants per drive</h3>
-                <table class="min-w-full text-sm">
-                    <thead class="bg-gray-50 text-left">
-                        <tr>
-                            <th class="p-3">Drive</th>
-                            <th class="p-3">Status</th>
-                            <th class="p-3">Applicants</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($drives as $drive)
-                            <tr class="border-t">
-                                <td class="p-3">{{ $drive->title }}</td>
-                                <td class="p-3 capitalize">{{ $drive->status }}</td>
-                                <td class="p-3">{{ $drive->applications_count }}</td>
-                            </tr>
-                        @empty
-                            <tr><td class="p-3" colspan="3">No drives yet.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
+            <div class="rounded-xl border border-slate-200 bg-white p-5">
+                <h3 class="font-semibold text-slate-900">Applicants by branch</h3>
+                <p class="text-sm text-slate-500 mb-4">Top branches</p>
+                <div class="h-72">
+                    <canvas id="branchChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid gap-4 lg:grid-cols-3">
+            <div class="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-5">
+                <h3 class="font-semibold text-slate-900">Hiring trend</h3>
+                <p class="text-sm text-slate-500 mb-4">Applications and hires, last 6 months</p>
+                <div class="h-72">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-white p-5">
+                <h3 class="font-semibold text-slate-900">Top skills in demand</h3>
+                <p class="text-sm text-slate-500 mb-4">Most requested in your jobs</p>
+                @php $maxSkill = max(1, $skills->max() ?? 1); @endphp
+                @forelse ($skills as $skill => $count)
+                    <div class="mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="font-medium text-slate-800">{{ $skill }}</span>
+                            <span class="text-slate-500">{{ $count }}</span>
+                        </div>
+                        <div class="mt-1 h-2 rounded-full bg-slate-100">
+                            <div class="h-2 rounded-full bg-gradient-to-r from-blue-500 to-violet-500"
+                                 style="width: {{ round($count / $maxSkill * 100) }}%"></div>
+                        </div>
+                    </div>
+                @empty
+                    <p class="text-sm text-slate-500">Add required skills to your jobs to see demand here.</p>
+                @endforelse
             </div>
         </div>
     </div>
-</x-app-layout>
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    @php
+        $funnelValues = [$byStatus['applied'], $byStatus['shortlisted'], $byStatus['interview'], $byStatus['selected'] + $byStatus['offered'] + $byStatus['accepted']];
+        $branchLabels = $branchCounts->keys()->values()->all();
+        $branchValues = $branchCounts->values()->all();
+    @endphp
+    <script>
+        (function () {
+            new Chart(document.getElementById('funnelChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Applied', 'Shortlisted', 'Interview', 'Selected'],
+                    datasets: [{
+                        data: {!! json_encode($funnelValues) !!},
+                        backgroundColor: ['#3b82f6', '#8b5cf6', '#f59e0b', '#10b981'],
+                        borderRadius: 8,
+                    }],
+                },
+                options: {
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+                },
+            });
+
+            new Chart(document.getElementById('branchChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: {!! json_encode($branchLabels) !!},
+                    datasets: [{
+                        data: {!! json_encode($branchValues) !!},
+                        backgroundColor: ['#3b82f6', '#8b5cf6', '#f59e0b', '#10b981', '#ec4899', '#06b6d4'],
+                    }],
+                },
+                options: { plugins: { legend: { position: 'bottom' } } },
+            });
+
+            new Chart(document.getElementById('trendChart'), {
+                type: 'line',
+                data: {
+                    labels: {!! json_encode($monthLabels) !!},
+                    datasets: [
+                        {
+                            label: 'Applications',
+                            data: {!! json_encode($applicationsPerMonth) !!},
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.15)',
+                            fill: true,
+                            tension: 0.35,
+                        },
+                        {
+                            label: 'Hires',
+                            data: {!! json_encode($hiresPerMonth) !!},
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                            fill: true,
+                            tension: 0.35,
+                        },
+                    ],
+                },
+                options: {
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+                },
+            });
+        })();
+    </script>
+@endsection

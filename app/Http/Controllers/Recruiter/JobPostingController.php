@@ -11,6 +11,7 @@ use App\Services\JobPostingStatusService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use App\Models\Application;
 
 class JobPostingController extends Controller
 {
@@ -26,12 +27,37 @@ class JobPostingController extends Controller
     public function index(Request $request): View
     {
         $company = $this->company($request);
+        $status = $request->query('status');
+        $search = trim((string) $request->query('q', ''));
 
-        $jobs = JobPosting::where('company_id', $company->id)
+        $base = JobPosting::where('company_id', $company->id);
+
+        $counts = [
+            'all' => (clone $base)->count(),
+            'published' => (clone $base)->where('status', 'published')->count(),
+            'draft' => (clone $base)->where('status', 'draft')->count(),
+            'closed' => (clone $base)->where('status', 'closed')->count(),
+        ];
+
+        $jobs = (clone $base)
+            ->select('job_postings.*')
+            ->when(in_array($status, ['draft', 'published', 'closed'], true), fn ($q) => $q->where('status', $status))
+            ->when($search !== '', fn ($q) => $q->where('title', 'like', '%'.$search.'%'))
+            ->addSelect([
+                'applicants_count' => Application::selectRaw('count(*)')
+                    ->whereColumn('job_posting_id', 'job_postings.id'),
+            ])
             ->latest()
-            ->paginate(15);
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('recruiter.job-postings.index', ['jobs' => $jobs, 'company' => $company]);
+        return view('recruiter.job-postings.index', [
+            'jobs' => $jobs,
+            'company' => $company,
+            'counts' => $counts,
+            'status' => $status,
+            'search' => $search,
+        ]);
     }
 
     public function create(Request $request): View|RedirectResponse
