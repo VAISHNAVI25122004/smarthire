@@ -13,6 +13,7 @@
             ['label' => 'Overview', 'href' => url('/recruiter/dashboard'), 'active' => request()->is('dashboard', 'recruiter/dashboard')],
             ['label' => 'Job postings', 'href' => url('/recruiter/job-postings'), 'active' => request()->is('recruiter/job-postings*')],
             ['label' => 'Pending', 'href' => url('/recruiter/pending'), 'active' => request()->is('recruiter/pending*')],
+            ['label' => 'Interviews', 'href' => url('/recruiter/interviews'), 'active' => request()->is('recruiter/interviews*')],
             ['label' => 'Analytics', 'href' => url('/recruiter/analytics'), 'active' => request()->is('recruiter/analytics*')],
         ];
     @endphp
