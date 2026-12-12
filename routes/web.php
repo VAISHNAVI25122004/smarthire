@@ -132,6 +132,10 @@ Route::middleware(['auth', 'verified', 'role:candidate'])
         Route::post('/jobs/{jobPosting}/apply', [CandidateApplicationController::class, 'apply'])->name('jobs.apply')->middleware('throttle:10,1');
         Route::patch('/applications/{application}/withdraw', [CandidateApplicationController::class, 'withdraw'])->name('applications.withdraw');
         Route::patch('/applications/{application}/offer', [CandidateOfferController::class, 'respond'])->name('applications.offer.respond');
+
+        Route::get('/profile/photo', [\App\Http\Controllers\Candidate\ProfilePhotoController::class, 'show'])->name('profile.photo');
+        Route::post('/profile/photo', [\App\Http\Controllers\Candidate\ProfilePhotoController::class, 'store'])->name('profile.photo.store');
+        Route::delete('/profile/photo', [\App\Http\Controllers\Candidate\ProfilePhotoController::class, 'destroy'])->name('profile.photo.destroy');
     });
 
 Route::middleware(['auth', 'verified', 'role:placement_officer'])
