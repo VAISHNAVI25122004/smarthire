@@ -5,6 +5,7 @@
         ['label' => 'Jobs', 'href' => route('jobs.index'), 'active' => request()->is('jobs*')],
         ['label' => 'My applications', 'href' => url('/candidate/applications'), 'active' => request()->is('candidate/applications*')],
         ['label' => 'Interviews', 'href' => url('/candidate/interviews'), 'active' => request()->is('candidate/interviews*')],
+        ['label' => 'Offers', 'href' => url('/candidate/offers'), 'active' => request()->is('candidate/offers*')],
         ['label' => 'Timeline', 'href' => url('/candidate/timeline'), 'active' => request()->is('candidate/timeline*')],
         ['label' => 'Announcements', 'href' => route('candidate.announcements.index'), 'active' => request()->is('candidate/announcements*')],
         ['label' => 'My profile', 'href' => url('/candidate/profile'), 'active' => request()->is('candidate/profile*')],

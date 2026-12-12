@@ -126,6 +126,7 @@ Route::middleware(['auth', 'verified', 'role:candidate'])
 
         Route::get('/applications', [CandidateApplicationController::class, 'index'])->name('applications.index');
         Route::get('/interviews', [\App\Http\Controllers\Candidate\InterviewController::class, 'index'])->name('interviews.index');
+        Route::get('/offers', [\App\Http\Controllers\Candidate\OfferListController::class, 'index'])->name('offers.index');
         Route::get('/timeline', [CandidateApplicationController::class, 'timeline'])->name('timeline');
         Route::get('/announcements', [CandidateAnnouncementController::class, 'index'])->name('announcements.index');
         Route::post('/jobs/{jobPosting}/apply', [CandidateApplicationController::class, 'apply'])->name('jobs.apply')->middleware('throttle:10,1');
