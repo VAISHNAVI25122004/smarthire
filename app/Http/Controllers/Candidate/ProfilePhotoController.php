@@ -11,48 +11,49 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ProfilePhotoController extends Controller
 {
-    private const DISK = 'local';
-
     public function show(Request $request): Response
     {
-        $profile = CandidateProfile::firstOrCreate(['user_id' => $request->user()->id]);
+        $profile = CandidateProfile::where('user_id', $request->user()->id)->firstOrFail();
 
-        abort_unless($profile->photo_path && Storage::disk(self::DISK)->exists($profile->photo_path), 404);
+        abort_unless(
+            $profile->photo_path && Storage::disk('local')->exists($profile->photo_path),
+            404
+        );
 
-        return Storage::disk(self::DISK)->response($profile->photo_path, null, [
+        return Storage::disk('local')->response($profile->photo_path, null, [
             'Cache-Control' => 'private, max-age=3600',
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate([
+        $request->validate([
             'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
-        $profile = CandidateProfile::firstOrCreate(['user_id' => $request->user()->id]);
+        $profile = CandidateProfile::where('user_id', $request->user()->id)->firstOrFail();
 
-        $newPath = $data['photo']->store('profile-photos', self::DISK);
+        // Private storage: stays in storage/app/private, never the public disk.
+        $path = $request->file('photo')->store('profile-photos', 'local');
 
-        if ($profile->photo_path) {
-            Storage::disk(self::DISK)->delete($profile->photo_path);
+        if ($profile->photo_path && Storage::disk('local')->exists($profile->photo_path)) {
+            Storage::disk('local')->delete($profile->photo_path);
         }
 
-        $profile->photo_path = $newPath;
-        $profile->save();
+        $profile->update(['photo_path' => $path]);
 
         return back()->with('success', 'Profile photo updated.');
     }
 
     public function destroy(Request $request): RedirectResponse
     {
-        $profile = CandidateProfile::firstOrCreate(['user_id' => $request->user()->id]);
+        $profile = CandidateProfile::where('user_id', $request->user()->id)->firstOrFail();
 
-        if ($profile->photo_path) {
-            Storage::disk(self::DISK)->delete($profile->photo_path);
-            $profile->photo_path = null;
-            $profile->save();
+        if ($profile->photo_path && Storage::disk('local')->exists($profile->photo_path)) {
+            Storage::disk('local')->delete($profile->photo_path);
         }
+
+        $profile->update(['photo_path' => null]);
 
         return back()->with('success', 'Profile photo removed.');
     }

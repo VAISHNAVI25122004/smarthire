@@ -16,7 +16,7 @@ class CandidateProfile extends Model
         'user_id', 'phone', 'headline', 'experience_years', 'skills',
         'college_name', 'branch', 'graduation_year', 'cgpa',
         'backlogs', 'twelfth_percentage', 'academic_gap_years', 'academic_verified_at',
-        'academic_verified_by',
+        'academic_verified_by', 'photo_path',
     ];
 
     protected function casts(): array
