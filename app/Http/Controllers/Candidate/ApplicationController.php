@@ -15,6 +15,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use App\Services\JobMatchService;
+
 
 class ApplicationController extends Controller
 {
@@ -22,11 +24,40 @@ class ApplicationController extends Controller
     {
         $profile = CandidateProfile::firstOrCreate(['user_id' => $request->user()->id]);
 
+        $filters = $request->validate([
+            'status' => ['nullable', 'string', 'max:30'],
+            'job' => ['nullable', 'integer'],
+        ]);
+
+        $applications = $profile->applications()
+            ->with('jobPosting.company', 'interviews', 'offer', 'recruitmentStage')
+            ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
+            ->when($filters['job'] ?? null, fn ($q, $job) => $q->where('job_posting_id', $job))
+            ->latest('applied_at')
+            ->get();
+
+        $currentResume = $profile->resumes()->where('is_current', true)->first();
+        $matcher = app(JobMatchService::class);
+
+        foreach ($applications as $application) {
+            $match = $currentResume ? $matcher->compare($application->jobPosting, $currentResume) : null;
+            $application->match_percent = $match['percent'] ?? null;
+        }
+
+        $jobOptions = $profile->applications()
+            ->with('jobPosting:id,title')
+            ->get()
+            ->pluck('jobPosting')
+            ->filter()
+            ->unique('id')
+            ->sortBy('title')
+            ->values();
+
         return view('candidate.applications', [
-            'applications' => $profile->applications()
-                ->with('jobPosting.company', 'interviews')
-                ->latest('applied_at')
-                ->get(),
+            'applications' => $applications,
+            'filters' => $filters,
+            'jobOptions' => $jobOptions,
+            'statusOptions' => ['applied', 'shortlisted', 'interview', 'selected', 'offered', 'accepted', 'declined', 'expired', 'rejected', 'withdrawn'],
         ]);
     }
 
