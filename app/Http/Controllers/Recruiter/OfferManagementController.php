@@ -20,7 +20,7 @@ class OfferManagementController extends Controller
             ->whereHas('application.jobPosting', fn ($q) => $q->where('company_id', $companyId));
 
         $awaiting = (clone $base)
-            ->where('status', 'offered')
+            ->whereIn('status', ['pending', 'offered'])
             ->orderBy('expires_at')
             ->get();
 

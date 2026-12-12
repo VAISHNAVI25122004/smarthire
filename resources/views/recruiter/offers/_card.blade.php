@@ -3,7 +3,7 @@
     $job = $offer->application->jobPosting;
     $badge = match ($offer->status) {
         'accepted' => 'bg-emerald-100 text-emerald-800',
-        'offered' => 'bg-blue-100 text-blue-800',
+        'pending', 'offered' => 'bg-blue-100 text-blue-800',
         'declined' => 'bg-rose-100 text-rose-800',
         'expired' => 'bg-slate-200 text-slate-700',
         default => 'bg-slate-100 text-slate-700',

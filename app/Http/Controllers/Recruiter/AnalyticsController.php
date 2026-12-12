@@ -55,9 +55,10 @@ class AnalyticsController extends Controller
         $months = collect(range(5, 0))->map(fn (int $i) => now()->startOfMonth()->subMonths($i));
 
         $applicationsPerMonth = $months->map(fn ($m) => (clone $applications)
+            ->where('status', '!=', 'withdrawn')
             ->whereBetween('applied_at', [$m, $m->copy()->endOfMonth()])
             ->count());
-
+            
         $hiresPerMonth = $months->map(fn ($m) => $acceptedOffers
             ->filter(fn (Offer $o) => $o->updated_at->between($m, $m->copy()->endOfMonth()))
             ->count());
